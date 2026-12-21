@@ -40,7 +40,7 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 
-const IMG={};for(const [k,v] of Object.entries({run1:'assets/run1.png',run2:'assets/run2.png',jump:'assets/jump.png',duck:'assets/duck.png',dead:'assets/dead.png',bird0:'assets/bird0.png',bird1:'assets/bird1.png',barrel:'assets/barrel.png',tall:'assets/tall.png',cluster:'assets/cluster.png',sun:'assets/sun.png',cloud1:'assets/cloud1.png',cloud2:'assets/cloud2.png',far:'assets/far.png',near:'assets/near.png'})){IMG[k]=new Image();IMG[k].src=v;}
+const IMG={};for(const [k,v] of Object.entries({run1:'assets/run1.png',run2:'assets/run2.png',jump:'assets/jump.png',duck:'assets/duck.png',dead:'assets/dead.png',bird0:'assets/bird0.png',bird1:'assets/bird1.png',barrel:'assets/barrel.png',tall:'assets/tall.png',cluster:'assets/cluster.png',sun:'assets/sun.png',cloud1:'assets/cloud1.png',cloud2:'assets/cloud2.png',moon:'assets/moon.png',ncloud1:'assets/ncloud1.png',ncloud2:'assets/ncloud2.png',far:'assets/far.png',near:'assets/near.png'})){IMG[k]=new Image();IMG[k].src=v;}
 function pic(n,x,y){const i=IMG[n];g.drawImage(i,x,y,i.width/2,i.height/2);}
 const CACTI={barrel:{h:36,max:3,hit:[[4,6,25,30]]},cluster:{h:48,max:2,hit:[[12,4,14,44],[3,19,29,29]]},tall:{h:64,max:1,hit:[[14,3,13,61],[3,13,11,20],[27,23,11,20]]}};
 let state='ready',y,vy,ducking,buffer,obs,dist,speed,next,deadAt,t=0,debug=false,mile,flash,dust;
@@ -50,7 +50,8 @@ function beep(a,b,dur,type,delay=0){if(!ac)return;const s=ac.currentTime+delay,o
 function pause(){if(state==='run')state='pause';else if(state==='pause')state='run';}
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function mix(a,b,k){const p=(h,i)=>parseInt(h.slice(i,i+2),16);return 'rgb('+[1,3,5].map(i=>Math.round(p(a,i)+(p(b,i)-p(a,i))*k))+')';}
-const SKY=[[0,'#6a6fc4','#ffc7a0'],[150,'#55b4ea','#d5f0fb'],[350,'#55b4ea','#d5f0fb'],[500,'#7a3f8f','#ff9a52'],[700,'#6a6fc4','#ffc7a0']];
+// one full day/night cycle = 1000 points: [score, top color, bottom color]
+const SKY=[[0,'#6a6fc4','#ffc7a0'],[100,'#55b4ea','#d5f0fb'],[350,'#55b4ea','#d5f0fb'],[450,'#7a3f8f','#ff9a52'],[550,'#1b0d3e','#2e1d5c'],[850,'#1b0d3e','#2e1d5c'],[1000,'#6a6fc4','#ffc7a0']];
 let best=0;try{best=+localStorage.getItem('desertRunBest')||0}catch(e){}
 function reset(){y=0;vy=0;buffer=0;obs=[];dist=0;speed=420;next=500;mile=0;flash=0;dust=[];}
 reset();ducking=false;
@@ -115,15 +116,23 @@ function text(s,x,y,size,align){g.font='bold '+size+'px ui-monospace,Consolas,mo
 function draw(){
   const sh=!calm&&state==='over'&&t-deadAt<0.3;
   cv.style.transform=sh?'translate('+(Math.random()*10-5)+'px,'+(Math.random()*8-4)+'px)':'';
-  const sky=g.createLinearGradient(0,0,0,GROUND);const p=score()%700,i=SKY.findIndex(s=>s[0]>p),a=SKY[i-1],b=SKY[i],m=(p-a[0])/(b[0]-a[0]);
+  const sky=g.createLinearGradient(0,0,0,GROUND);const p=score()%1000,i=SKY.findIndex(s=>s[0]>p),a=SKY[i-1],b=SKY[i],m=(p-a[0])/(b[0]-a[0]);
   sky.addColorStop(0,mix(a[1],b[1],m));sky.addColorStop(1,mix(a[2],b[2],m));
   rect(sky,0,0,W,H);
-  pic('sun',W*0.62,14);
+  // night amount: fades in from 450 to 550, fades out from 850 to 950
+  const night=Math.max(0,Math.min(1,(p-450)/100,(950-p)/100));
+  g.globalAlpha=1-night;pic('sun',W*0.62,14);
+  g.globalAlpha=night;pic('moon',W*0.62,12);
   const drift=(x,k)=>((x-dist*k-t*6)%(W+160)+W+160)%(W+160)-110;
-  pic('cloud1',drift(120,0.04),45);pic('cloud2',drift(W*0.7,0.06),95);
-  layer('far',0.1,90,1);layer('near',0.3,55,0.85);
+  const c1=drift(120,0.04),c2=drift(W*0.7,0.06);
+  g.globalAlpha=1-night;pic('cloud1',c1,45);pic('cloud2',c2,95);
+  g.globalAlpha=night;pic('ncloud1',c1,45);pic('ncloud2',c2,95);
+  g.globalAlpha=1;
+  layer('far',0.1,90,1-night*0.5);layer('near',0.3,55,0.85-night*0.35);
   rect('#e8a45c',0,GROUND,W,H-GROUND);rect('#8a4a25',0,GROUND,W,3);
   for(let i=0;i<30;i++){const x=((i*137-dist)%(W+20)+W+20)%(W+20)-10;rect('#c07a3a',x,GROUND+10+i*17%34,3+i%4*2,3);}
+  // darken the ground at night
+  g.globalAlpha=night*0.35;rect('#1b0d3e',0,GROUND,W,H-GROUND);g.globalAlpha=1;
   for(const o of obs)pic(o.bird?'bird'+((t*6|0)%2):o.k,o.x,o.y);
   for(const d of dust){g.globalAlpha=Math.min(1,d.life*3);rect('#f6d29a',d.x,d.y,4,4);}g.globalAlpha=1;
   const low=ducking&&y===0,f=state==='run'?(t*10|0)%2:0;
