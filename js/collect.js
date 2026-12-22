@@ -2,7 +2,10 @@
 const LOOT_KEY = 'desertRunLoot';
 const TREASURE_CHANCE = 0.28;   // share of spawns that carry items
 const RELIC_COMBO = 3;
-const FOSSIL_PARTS = ['Skull', 'Tail', 'Leg'];
+const FOSSIL_PARTS = [
+  'T. rex skull', 'T. rex tail', 'T. rex leg',
+  'Triceratops skull', 'Triceratops tail', 'Triceratops leg',
+];
 
 const loot = loadLoot();        // saved: coins, fossils (parts found), relics
 let items = [], lootMsg = '', lootShow = 0;
@@ -72,7 +75,7 @@ function collect(item) {
     } else {
       if (loot.fossils >= FOSSIL_PARTS.length) return;
       lootMsg = FOSSIL_PARTS[loot.fossils++] + ' fossil found!';
-      if (loot.fossils === FOSSIL_PARTS.length) lootMsg = 'Skeleton complete!';
+      if (loot.fossils % 3 === 0) lootMsg = 'Skeleton complete!';
     }
     lootShow = 1.5;
     beep(520, 1560, .25, 'triangle');
@@ -122,7 +125,7 @@ function drawItems() {
 
 function drawLootHud() {
   fillRect('rgba(255,246,227,.85)', 8, 8, 212, 28);
-  drawText('Coins ' + loot.coins + '  Fossil ' + loot.fossils + '/3  Relic ' + loot.relics, 14, 27, 12, 'left');
+  drawText('Coins ' + loot.coins + '  Fossil ' + loot.fossils + '/6  Relic ' + loot.relics, 14, 27, 12, 'left');
   if (lootShow > 0 && state === 'run') {
     fillRect('rgba(255,246,227,.9)', width / 2 - 110, 44, 220, 26);
     drawText(lootMsg, width / 2, 62, 15);

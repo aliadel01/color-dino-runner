@@ -28,6 +28,7 @@ const isLow = () => ducking && y === 0;
 
 function jump() {
   unlockAudio();
+  if (museumOpen) { closeMuseum(); return; }
   if (state === 'pause') { state = 'run'; return; }
   if (state !== 'run') {
     if (state === 'over' && time - deadAt < RETRY_DELAY) return;
@@ -39,6 +40,7 @@ function jump() {
 }
 
 function togglePause() {
+  if (museumOpen) { closeMuseum(); return; }
   if (state === 'run') state = 'pause';
   else if (state === 'pause') state = 'run';
 }

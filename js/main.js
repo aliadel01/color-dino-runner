@@ -4,6 +4,7 @@ let showHitboxes = false;
 addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
   else if (e.code === 'ArrowDown') { e.preventDefault(); ducking = true; }
+  else if (e.code === 'KeyM') { if (!e.repeat) toggleMuseum(); }
   else if (e.code === 'KeyH') showHitboxes = !showHitboxes;
   else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
 });
@@ -23,6 +24,8 @@ for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
   duckButton.addEventListener(type, () => ducking = false);
 }
 document.getElementById('pause').addEventListener('click', e => { togglePause(); e.currentTarget.blur(); });
+
+document.getElementById('museum').addEventListener('click', e => { toggleMuseum(); e.currentTarget.blur(); });
 
 let last = performance.now(), pending = 0;
 function loop(now) {

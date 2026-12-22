@@ -9,6 +9,7 @@ Desert Run is a pixel art endless runner. Run as far as you can, avoid obstacles
 | Start, jump, retry | Space or ↑ | Jump button or tap the game |
 | Duck | Hold ↓ | Hold Duck button |
 | Pause or resume | P or Esc | Pause button |
+| Open or close the museum | M | Museum button |
 | Show hitboxes | H | Not available |
 
 Pressing duck in the air makes you fall faster.
@@ -53,16 +54,22 @@ Items start to appear after 30 points. Touch an item to collect it.
 | Item | How it appears | How to get it |
 | --- | --- | --- |
 | Ancient Coins | Five coins in the shape of a jump, sometimes over a barrel cactus | Jump along the path. Some paths need a cut jump |
-| Dinosaur Fossils | Three parts (skull, tail, leg), after 120 points | See below |
+| Dinosaur Fossils | Skull, tail and leg for each of two dinosaurs, after 120 points | See below |
 | Golden Relics | Only at night, with a combo of 3 or more | Reach the top of a jump |
 
 - **Cut jump coins:** after 80 points, some coin paths rise over a barrel cactus and then drop sharply. Jump, then press duck near the top to follow them down. A full jump misses the last coin.
 - **Fossil behind a barrel cactus:** jump the cactus, then press duck in the air to drop onto the fossil. A very precisely timed early jump can also reach it.
 - **Fossil under a pterodactyl:** duck under the pterodactyl. Jumping over it misses the fossil.
-- **Fossil order:** you find the skull first, then the tail, then the leg. After all three, fossils stop appearing.
+- **Fossil order:** you find the T. rex skull, tail and leg first, then the same parts of Triceratops. After all six, fossils stop appearing.
 - **Golden Relics:** a relic disappears if your combo drops below 3 before you reach it.
 
 Your collection is saved in the browser as soon as you pick up an item, and it stays between runs. The counter at the top left shows your totals. Collectibles do not add to your score. Skins are not available yet.
+
+## Museum
+
+The museum is a full page with one paper for Tyrannosaurus rex and one for Triceratops. A dinosaur you have not collected is black and its name is hidden. Each fossil you find appears in its place on the skeleton. When all three are found, the whole skeleton, the living dinosaur, its name and its facts appear. The page also shows your coins and Golden Relics.
+
+Open it with M or the Museum button. Close it with Back to game, M, Space, P or Esc. Opening it during a run pauses the game.
 
 ## Score and difficulty
 
