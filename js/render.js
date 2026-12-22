@@ -142,7 +142,9 @@ function drawHitboxes() {
 function shakeScreen() {
   const shaking = !reducedMotion && state === 'over' && time - deadAt < 0.3;
   canvas.style.transform = shaking
-    ? 'translate(' + (Math.random() * 10 - 5) + 'px,' + (Math.random() * 8 - 4) + 'px)' : '';
+    ? 'translate(' + (Math.random() * 10 - 5) + 'px,' + (Math.random() * 8 - 4) + 'px)'
+    // A light shake after a fast landing.
+    : !reducedMotion && state === 'run' && fx.shake > 0 ? 'translateY(' + (Math.random() * 4 - 2) + 'px)' : '';
 }
 
 function draw(showHitboxes) {
@@ -156,6 +158,7 @@ function draw(showHitboxes) {
   drawParallax('far', 0.1, 90, 1 - night * 0.5);
   drawParallax('near', 0.3, 55, 0.85 - night * 0.35);
   drawGround(night);
+  drawEffects();
   drawObstacles();
   drawItems();
   drawDust();

@@ -22,6 +22,7 @@ function reset() {
   resetDodge();
   resetLoot();
   resetStorm();
+  resetEffects();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;
@@ -97,9 +98,13 @@ function updateDust(dt, scroll) {
 function updateDino(dt) {
   jumpBuffer -= dt;
   if (jumpBuffer > 0 && y === 0) { vy = JUMP_VELOCITY; jumpBuffer = 0; sounds.jump(); }
+  const inAir = y < 0;
   vy += GRAVITY * (ducking ? DUCK_FALL_FACTOR : 1) * dt;
   y += vy * dt;
-  if (y >= 0) { y = 0; vy = 0; }
+  if (y >= 0) {
+    if (inAir) landDust(ducking);
+    y = 0; vy = 0;
+  }
 }
 
 function updateObstacles(scroll) {
@@ -127,6 +132,7 @@ function step(dt) {
   else {
     updateDodge(dt);
     updateLoot(dt, scroll);
+    updateEffects(dt, scroll);
   }
 }
 

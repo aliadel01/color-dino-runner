@@ -65,6 +65,10 @@ Items start to appear after 30 points. Touch an item to collect it.
 
 Your collection is saved in the browser as soon as you pick up an item, and it stays between runs. The counter at the top left shows your totals. Collectibles do not add to your score. Skins are not available yet.
 
+## Ground effects
+
+Small rocks crumble when the dinosaur runs over them, and dust flies when it lands. A fast landing, with duck held, throws more dust and shakes the screen lightly. These effects are only visual and never cause a collision. With reduced motion, there is no shake.
+
 ## Sandstorm
 
 After 200 points, a sandstorm can arrive at random. A sound and a Sandstorm! warning come 3 seconds before it. The screen then turns yellow and sand hides the far distance for a few seconds. Obstacles close to the dinosaur stay visible.
