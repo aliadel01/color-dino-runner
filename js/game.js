@@ -20,6 +20,7 @@ function reset() {
   distance = 0; speed = START_SPEED; nextSpawn = 500;
   milestone = 0; flash = 0;
   resetDodge();
+  resetLoot();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;
@@ -43,6 +44,7 @@ function togglePause() {
 }
 
 function spawn() {
+  if (spawnTreasure()) return;
   if (score() > 60 && Math.random() < 0.35) {
     const lift = BIRD.lifts[Math.random() * BIRD.lifts.length | 0];
     obstacles.push({ bird: true, x: width, y: GROUND - lift, w: BIRD.w, hit: BIRD.hit });
@@ -113,7 +115,10 @@ function step(dt) {
   updateDino(dt);
   updateObstacles(scroll);
   if (collides()) gameOver();
-  else updateDodge(dt);
+  else {
+    updateDodge(dt);
+    updateLoot(dt, scroll);
+  }
 }
 
 reset();

@@ -157,9 +157,11 @@ function draw(showHitboxes) {
   drawParallax('near', 0.3, 55, 0.85 - night * 0.35);
   drawGround(night);
   drawObstacles();
+  drawItems();
   drawDust();
   drawDino();
   drawScore();
+  drawLootHud();
   drawPerfect();
   drawOverlay();
   if (showHitboxes) drawHitboxes();
