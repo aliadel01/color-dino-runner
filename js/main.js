@@ -1,0 +1,41 @@
+// Wires input to the game and runs the loop.
+let showHitboxes = false;
+
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
+  else if (e.code === 'ArrowDown') { e.preventDefault(); ducking = true; }
+  else if (e.code === 'KeyH') showHitboxes = !showHitboxes;
+  else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+});
+addEventListener('keyup', e => { if (e.code === 'ArrowDown') ducking = false; });
+addEventListener('blur', () => { ducking = false; if (state === 'run') state = 'pause'; });
+addEventListener('touchend', unlockAudio);
+addEventListener('resize', resize);
+
+const jumpButton = document.getElementById('jump');
+const duckButton = document.getElementById('duck');
+
+for (const el of [jumpButton, canvas]) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+}
+duckButton.addEventListener('pointerdown', e => { e.preventDefault(); ducking = true; });
+for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+  duckButton.addEventListener(type, () => ducking = false);
+}
+document.getElementById('pause').addEventListener('click', e => { togglePause(); e.currentTarget.blur(); });
+
+let last = performance.now(), pending = 0;
+function loop(now) {
+  pending += Math.min(0.05, (now - last) / 1000);
+  last = now;
+  while (pending >= STEP) {
+    if (state !== 'pause') time += STEP;
+    if (state === 'run') step(STEP);
+    pending -= STEP;
+  }
+  draw(showHitboxes);
+  requestAnimationFrame(loop);
+}
+
+resize();
+requestAnimationFrame(loop);

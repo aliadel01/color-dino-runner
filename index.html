@@ -5,175 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Desert Run</title>
 <meta name="claude:search" content="Desert Run is a pixel art endless runner in a desert, similar to the offline dinosaur game. The player jumps over cacti and ducks under pterodactyls using the keyboard or touch buttons, chasing a high score.">
-<style>
-:root{--page:#f3d9a4;--ink:#3b2414;--btn:#b4532a;--btnink:#fff6e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#241811;--ink:#f3d9a4;color-scheme:dark}}
-:root[data-theme="dark"]{--page:#241811;--ink:#f3d9a4;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--page);color:var(--ink);font-family:ui-monospace,Consolas,monospace;-webkit-user-select:none;user-select:none}
-main{max-width:900px;margin:0 auto;padding:12px}
-canvas{display:block;width:100%;height:300px;border:4px solid var(--ink);box-sizing:border-box;touch-action:none}
-.pad{display:flex;gap:12px;margin-top:12px}
-button{flex:1;padding:22px 0;font:bold 20px ui-monospace,Consolas,monospace;background:var(--btn);color:var(--btnink);border:0;border-bottom:5px solid var(--ink);touch-action:none;-webkit-touch-callout:none}
-button:active{transform:translateY(3px);border-bottom-width:2px}
-button:focus-visible{outline:3px solid var(--ink)}
-p{text-align:center;font-size:13px}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main>
 <canvas id="c" aria-label="Desert Run game"></canvas>
-<div class="pad"><button id="duck">Duck</button><button id="pause" style="flex:.6">Pause</button><button id="jump">Jump</button></div>
+<div class="pad"><button id="duck">Duck</button><button id="pause" class="pause">Pause</button><button id="jump">Jump</button></div>
 <p>Space or ↑ jumps, ↓ ducks, P pauses, H shows hitboxes</p>
 </main>
-<script>
-const cv=document.getElementById('c'),g=cv.getContext('2d');
-const H=300,GROUND=250,GRAV=2200,JUMP=-720,DX=50;
-let W=800;
-function resize(){
-  const r=cv.getBoundingClientRect(),cw=cv.clientWidth,ch=cv.clientHeight;
-  W=Math.max(420,Math.round(H*cw/ch));
-  const s=(window.devicePixelRatio||1)*cw/W;
-  cv.width=Math.round(W*s);cv.height=Math.round(H*s);
-  cv.style.height=r.width<420?cw*H/W+8+'px':'300px';
-  g.setTransform(s,0,0,s,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-}
-addEventListener('resize',resize);resize();
-
-const IMG={};for(const [k,v] of Object.entries({run1:'assets/run1.png',run2:'assets/run2.png',jump:'assets/jump.png',duck:'assets/duck.png',dead:'assets/dead.png',bird0:'assets/bird0.png',bird1:'assets/bird1.png',barrel:'assets/barrel.png',tall:'assets/tall.png',cluster:'assets/cluster.png',sun:'assets/sun.png',cloud1:'assets/cloud1.png',cloud2:'assets/cloud2.png',moon:'assets/moon.png',ncloud1:'assets/ncloud1.png',ncloud2:'assets/ncloud2.png',far:'assets/far.png',near:'assets/near.png'})){IMG[k]=new Image();IMG[k].src=v;}
-function pic(n,x,y){const i=IMG[n];g.drawImage(i,x,y,i.width/2,i.height/2);}
-const CACTI={barrel:{h:36,max:3,hit:[[4,6,25,30]]},cluster:{h:48,max:2,hit:[[12,4,14,44],[3,19,29,29]]},tall:{h:64,max:1,hit:[[14,3,13,61],[3,13,11,20],[27,23,11,20]]}};
-let state='ready',y,vy,ducking,buffer,obs,dist,speed,next,deadAt,t=0,debug=false,mile,flash,dust;
-let ac;
-function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
-function beep(a,b,dur,type,delay=0){if(!ac)return;const s=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+dur);v.gain.setValueAtTime(0.08,s);v.gain.exponentialRampToValueAtTime(0.001,s+dur);o.connect(v).connect(ac.destination);o.start(s);o.stop(s+dur);}
-function pause(){if(state==='run')state='pause';else if(state==='pause')state='run';}
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function mix(a,b,k){const p=(h,i)=>parseInt(h.slice(i,i+2),16);return 'rgb('+[1,3,5].map(i=>Math.round(p(a,i)+(p(b,i)-p(a,i))*k))+')';}
-// one full day/night cycle = 1000 points: [score, top color, bottom color]
-const SKY=[[0,'#6a6fc4','#ffc7a0'],[100,'#55b4ea','#d5f0fb'],[350,'#55b4ea','#d5f0fb'],[450,'#7a3f8f','#ff9a52'],[550,'#1b0d3e','#2e1d5c'],[850,'#1b0d3e','#2e1d5c'],[1000,'#6a6fc4','#ffc7a0']];
-let best=0;try{best=+localStorage.getItem('desertRunBest')||0}catch(e){}
-function reset(){y=0;vy=0;buffer=0;obs=[];dist=0;speed=420;next=500;mile=0;flash=0;dust=[];}
-reset();ducking=false;
-const score=()=>Math.floor(dist/25);
-
-function jump(){
-  unlock();if(state==='pause'){state='run';return;}
-  if(state!=='run'){
-    if(state==='over'&&t-deadAt<0.5)return;
-    reset();state='run';return;
-  }
-  buffer=0.12;
-}
-
-function spawn(){
-  if(score()>60&&Math.random()<0.35){
-    const lift=[52,74,84][Math.random()*3|0];
-    obs.push({bird:true,x:W,y:GROUND-lift,w:64,hit:[[8,19,44,16]]});
-  }else{
-    const k=['barrel','cluster','tall'][Math.random()*3|0],c=CACTI[k],w=IMG[k].width/2||34;
-    const n=1+(Math.random()*Math.min(c.max,score()>60?3:2)|0);
-    for(let i=0;i<n;i++)obs.push({k,x:W+i*(w-3),y:GROUND-c.h,w,hit:c.hit});
-  }
-  next=speed*(0.7+Math.random()*0.65)+90;
-}
-
-function dinoBoxes(){
-  return ducking&&y===0?[[DX+44,GROUND-36,34,22],[DX+18,GROUND-22,40,20]]
-    :[[DX+40,GROUND-56+y,34,20],[DX+24,GROUND-36+y,28,30]];
-}
-
-function step(dt){
-  speed=Math.min(760,speed+9*dt);
-  const v=speed*Math.max(0.75,Math.min(1,W/800));
-  dist+=v*dt;
-  flash-=dt;if(Math.floor(score()/100)>mile){mile++;flash=1;beep(880,880,.08,'square');beep(1320,1320,.12,'square',.09);}
-  if(y===0&&Math.random()<0.2)dust.push({x:DX+22,y:GROUND-3-Math.random()*5,life:.35});
-  for(const d of dust){d.x-=v*dt*0.4;d.y-=12*dt;d.life-=dt;}
-  dust=dust.filter(d=>d.life>0);
-  buffer-=dt;
-  if(buffer>0&&y===0){vy=JUMP;buffer=0;beep(320,640,.12,'square');}
-  vy+=GRAV*(ducking?2.5:1)*dt;y+=vy*dt;
-  if(y>=0){y=0;vy=0;}
-  next-=v*dt;if(next<=0)spawn();
-  for(const o of obs)o.x-=v*dt;
-  obs=obs.filter(o=>o.x+o.w>0);
-  const d=dinoBoxes();
-  if(obs.some(o=>o.hit.some(([hx,hy,hw,hh])=>d.some(([ax,ay,aw,ah])=>
-    ax<o.x+hx+hw&&ax+aw>o.x+hx&&ay<o.y+hy+hh&&ay+ah>o.y+hy)))){
-    state='over';deadAt=t;beep(220,50,.4,'sawtooth');
-    if(score()>best){best=score();try{localStorage.setItem('desertRunBest',best)}catch(e){}}
-  }
-}
-
-function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h);}
-function layer(n,speedK,h,alpha){
-  const i=IMG[n];if(!i.width)return;const w=i.width*h/i.height;
-  g.globalAlpha=alpha;for(let x=-((dist*speedK)%w);x<W;x+=w)g.drawImage(i,x,GROUND-h,w+1,h);g.globalAlpha=1;
-}
-function text(s,x,y,size,align){g.font='bold '+size+'px ui-monospace,Consolas,monospace';g.textAlign=align||'center';g.fillStyle='#3b2414';g.fillText(s,x,y);}
-
-function draw(){
-  const sh=!calm&&state==='over'&&t-deadAt<0.3;
-  cv.style.transform=sh?'translate('+(Math.random()*10-5)+'px,'+(Math.random()*8-4)+'px)':'';
-  const sky=g.createLinearGradient(0,0,0,GROUND);const p=score()%1000,i=SKY.findIndex(s=>s[0]>p),a=SKY[i-1],b=SKY[i],m=(p-a[0])/(b[0]-a[0]);
-  sky.addColorStop(0,mix(a[1],b[1],m));sky.addColorStop(1,mix(a[2],b[2],m));
-  rect(sky,0,0,W,H);
-  // night amount: fades in from 450 to 550, fades out from 850 to 950
-  const night=Math.max(0,Math.min(1,(p-450)/100,(950-p)/100));
-  g.globalAlpha=1-night;pic('sun',W*0.62,14);
-  g.globalAlpha=night;pic('moon',W*0.62,12);
-  const drift=(x,k)=>((x-dist*k-t*6)%(W+160)+W+160)%(W+160)-110;
-  const c1=drift(120,0.04),c2=drift(W*0.7,0.06);
-  g.globalAlpha=1-night;pic('cloud1',c1,45);pic('cloud2',c2,95);
-  g.globalAlpha=night;pic('ncloud1',c1,45);pic('ncloud2',c2,95);
-  g.globalAlpha=1;
-  layer('far',0.1,90,1-night*0.5);layer('near',0.3,55,0.85-night*0.35);
-  rect('#e8a45c',0,GROUND,W,H-GROUND);rect('#8a4a25',0,GROUND,W,3);
-  for(let i=0;i<30;i++){const x=((i*137-dist)%(W+20)+W+20)%(W+20)-10;rect('#c07a3a',x,GROUND+10+i*17%34,3+i%4*2,3);}
-  // darken the ground at night
-  g.globalAlpha=night*0.35;rect('#1b0d3e',0,GROUND,W,H-GROUND);g.globalAlpha=1;
-  for(const o of obs)pic(o.bird?'bird'+((t*6|0)%2):o.k,o.x,o.y);
-  for(const d of dust){g.globalAlpha=Math.min(1,d.life*3);rect('#f6d29a',d.x,d.y,4,4);}g.globalAlpha=1;
-  const low=ducking&&y===0,f=state==='run'?(t*10|0)%2:0;
-  const n=state==='over'?'dead':low?'duck':y<0?'jump':f?'run2':'run1';
-  const img=IMG[n],bob=state==='run'&&y===0?f*2:0;
-  pic(n,DX,GROUND+y-img.height/2+2-bob);
-  rect('rgba(255,246,227,.85)',W-192,8,182,28);
-  if(flash<=0||(flash*8|0)%2)text('HI '+String(best).padStart(5,'0')+'  '+String(score()).padStart(5,'0'),W-18,28,18,'right');
-  if(state!=='run'){
-    rect('rgba(255,246,227,.9)',W/2-180,60,360,100);
-    text(state==='ready'?'DESERT RUN':state==='pause'?'Paused':'Game over',W/2,96,28);
-    text(state==='ready'?'Jump the cacti, duck the flyers':'Score '+score(),W/2,122,15);
-    text('Press Space or Jump to '+(state==='ready'?'start':state==='pause'?'resume':'retry'),W/2,146,15);
-  }
-  if(debug){g.strokeStyle='#f0f';g.lineWidth=1;
-    dinoBoxes().forEach(b=>g.strokeRect(...b));
-    obs.forEach(o=>o.hit.forEach(([a,b,c,d])=>g.strokeRect(o.x+a,o.y+b,c,d)));}
-}
-
-let last=performance.now(),acc=0;
-function loop(now){
-  acc+=Math.min(0.05,(now-last)/1000);last=now;
-  while(acc>=1/120){t+=1/120;if(state==='run')step(1/120);acc-=1/120;}
-  draw();requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-addEventListener('keydown',e=>{
-  if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)jump();}
-  else if(e.code==='ArrowDown'){e.preventDefault();ducking=true;}
-  else if(e.code==='KeyH')debug=!debug;
-  else if(e.code==='KeyP'||e.code==='Escape')pause();
-});
-addEventListener('keyup',e=>{if(e.code==='ArrowDown')ducking=false;});
-addEventListener('blur',()=>{ducking=false;if(state==='run')state='pause';});
-document.getElementById('pause').addEventListener('click',e=>{pause();e.currentTarget.blur();});
-addEventListener('touchend',unlock);
-const jb=document.getElementById('jump'),db=document.getElementById('duck');
-[jb,cv].forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();jump();}));
-db.addEventListener('pointerdown',e=>{e.preventDefault();ducking=true;});
-['pointerup','pointercancel','pointerleave'].forEach(n=>db.addEventListener(n,()=>ducking=false));
-</script>
+<script src="js/config.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
