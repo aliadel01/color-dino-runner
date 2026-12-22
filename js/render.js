@@ -92,7 +92,10 @@ function drawGround(night) {
 }
 
 function drawObstacles() {
-  for (const o of obstacles) drawSprite(o.bird ? 'bird' + ((time * 6 | 0) % 2) : o.kind, o.x, o.y);
+  for (const o of obstacles) {
+    if (o.dry) drawDryCactus(o);
+    else drawSprite(o.bird ? 'bird' + ((time * 6 | 0) % 2) : o.kind, o.x, o.y);
+  }
 }
 
 function drawDust() {

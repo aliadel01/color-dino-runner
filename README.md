@@ -65,6 +65,10 @@ Items start to appear after 30 points. Touch an item to collect it.
 
 Your collection is saved in the browser as soon as you pick up an item, and it stays between runs. The counter at the top left shows your totals. Collectibles do not add to your score. Skins are not available yet.
 
+## Dino Stomp
+
+After 50 points, some cacti are dry: brown and cracked. Jump, hold duck in the air and come down on top of one to break it. The whole group breaks, one cactus after another, you bounce a little and you get one or two coins. A group is either all dry or all green. Hitting a dry cactus from the side ends the run, and green cacti cannot be broken. A stomp does not count as a Perfect Dodge and does not reset your combo. No new dry cacti appear during a sandstorm.
+
 ## Ground effects
 
 Small rocks crumble when the dinosaur runs over them, and dust flies when it lands. A fast landing, with duck held, throws more dust and shakes the screen lightly. These effects are only visual and never cause a collision. With reduced motion, there is no shake.

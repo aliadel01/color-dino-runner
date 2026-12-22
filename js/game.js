@@ -60,8 +60,12 @@ function spawn() {
     const count = 1 + (Math.random() * Math.min(cactus.max, score() > 60 ? 3 : 2) | 0);
     // No cactus groups during a sandstorm.
     const total = storm.time ? 1 : count;
+    // A group is all dry or all green.
+    const dry = !storm.time && score() > DRY_SCORE && Math.random() < DRY_CHANCE;
+    const group = [];
     for (let i = 0; i < total; i++) {
-      obstacles.push({ kind, x: width + i * (w - 3), y: GROUND - cactus.h, w, hit: cactus.hit });
+      group.push({ kind, x: width + i * (w - 3), y: GROUND - cactus.h, w, hit: cactus.hit, dry, group });
+      obstacles.push(group[i]);
     }
   }
   nextSpawn = speed * (0.7 + Math.random() * 0.65) + 90;
@@ -128,7 +132,8 @@ function step(dt) {
   updateDust(dt, scroll);
   updateDino(dt);
   updateObstacles(scroll);
-  if (collides()) gameOver();
+  updateStomp(dt);
+  if (hitSomething()) gameOver();
   else {
     updateDodge(dt);
     updateLoot(dt, scroll);
