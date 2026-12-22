@@ -59,9 +59,8 @@ function finishDodge(o) {
 
 function drawPerfect() {
   if (dodge.show <= 0 || state === 'over') return;
-  if (!reducedMotion && dodge.show > 1.3) fillRect('rgba(255,255,255,.3)', 0, 0, width, HEIGHT);
 
-  const rise = reducedMotion ? 0 : (1.4 - dodge.show) * 30;
+  const rise = reducedMotion ? 0 : (0.8 - dodge.show) * 30;
   const x = DINO_X + 90, y = 140 - rise;
   const line = (text, size, dy) => {
     ctx.font = 'bold ' + size + 'px ui-monospace,Consolas,monospace';

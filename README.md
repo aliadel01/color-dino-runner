@@ -1,6 +1,6 @@
 # Desert Run: Game Features
 
-Desert Run is a pixel art endless runner. Run as far as you can and avoid obstacles.
+Desert Run is a pixel art endless runner. Run as far as you can, avoid obstacles, and collect ancient relics.
 
 ## Controls
 
@@ -40,7 +40,24 @@ Each Perfect Dodge in a row raises your combo and your bonus:
 
 Clearing an obstacle without a Perfect Dodge resets the combo. A new run resets both the combo and the bonus.
 
-When you make a Perfect Dodge, the bonus number rises on screen with the word PERFECT!, a sound plays, and the screen flashes.
+When you make a Perfect Dodge, the bonus number rises on screen with the word PERFECT! and a sound plays.
+
+## Collectibles
+
+Items start to appear after 30 points. Touch an item to collect it.
+
+| Item | How it appears | How to get it |
+| --- | --- | --- |
+| Ancient Coins | Five coins in the shape of a jump, sometimes over a barrel cactus | Jump along the path |
+| Dinosaur Fossils | Three parts (skull, tail, leg), after 120 points | See below |
+| Golden Relics | Only at night, with a combo of 3 or more | Reach the top of a jump |
+
+- **Fossil behind a barrel cactus:** jump the cactus, then press duck in the air to drop onto the fossil. A very precisely timed early jump can also reach it.
+- **Fossil under a pterodactyl:** duck under the pterodactyl. Jumping over it misses the fossil.
+- **Fossil order:** you find the skull first, then the tail, then the leg. After all three, fossils stop appearing.
+- **Golden Relics:** a relic disappears if your combo drops below 3 before you reach it.
+
+Your collection is saved in the browser as soon as you pick up an item, and it stays between runs. The counter at the top left shows your totals. Collectibles do not add to your score. Skins are not available yet.
 
 ## Score and difficulty
 
@@ -60,8 +77,8 @@ When you make a Perfect Dodge, the bonus number rises on screen with the word PE
 ## Effects and comfort
 
 - Running animation, dust, and moving clouds and mountains.
-- Sounds for jumping, Perfect Dodges, milestones, and crashing.
+- Sounds for jumping, collecting items, Perfect Dodges, milestones, and crashing.
 - The screen shakes when you crash.
-- If your device asks for reduced motion, the shake, the Perfect Dodge flash, and the rising movement are off.
+- If your device asks for reduced motion, the shake and the rising movement are off.
 - The game pauses when the window loses focus.
 - Works on desktop and mobile.
