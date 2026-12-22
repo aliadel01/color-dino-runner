@@ -21,6 +21,7 @@ function reset() {
   milestone = 0; flash = 0;
   resetDodge();
   resetLoot();
+  resetStorm();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;
@@ -46,7 +47,8 @@ function togglePause() {
 }
 
 function spawn() {
-  if (spawnTreasure()) return;
+  if (spawnReward()) return;
+  if (!storm.time && spawnTreasure()) return;
   if (score() > 60 && Math.random() < 0.35) {
     const lift = BIRD.lifts[Math.random() * BIRD.lifts.length | 0];
     obstacles.push({ bird: true, x: width, y: GROUND - lift, w: BIRD.w, hit: BIRD.hit });
@@ -55,11 +57,14 @@ function spawn() {
     const cactus = CACTI[kind];
     const w = IMG[kind].width / 2 || 34;
     const count = 1 + (Math.random() * Math.min(cactus.max, score() > 60 ? 3 : 2) | 0);
-    for (let i = 0; i < count; i++) {
+    // No cactus groups during a sandstorm.
+    const total = storm.time ? 1 : count;
+    for (let i = 0; i < total; i++) {
       obstacles.push({ kind, x: width + i * (w - 3), y: GROUND - cactus.h, w, hit: cactus.hit });
     }
   }
   nextSpawn = speed * (0.7 + Math.random() * 0.65) + 90;
+  if (storm.time) nextSpawn *= 1.2;   // more room during a storm
 }
 
 function dinoBoxes() {
@@ -105,7 +110,9 @@ function updateObstacles(scroll) {
 }
 
 function step(dt) {
-  speed = Math.min(MAX_SPEED, speed + ACCELERATION * dt);
+  // The game does not speed up during a sandstorm.
+  if (!storm.time) speed = Math.min(MAX_SPEED, speed + ACCELERATION * dt);
+  updateStorm(dt);
   // Narrow screens scroll a bit slower to leave time to react.
   const scroll = speed * Math.max(0.75, Math.min(1, width / 800)) * dt;
   distance += scroll;

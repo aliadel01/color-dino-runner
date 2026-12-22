@@ -65,6 +65,12 @@ Items start to appear after 30 points. Touch an item to collect it.
 
 Your collection is saved in the browser as soon as you pick up an item, and it stays between runs. The counter at the top left shows your totals. Collectibles do not add to your score. Skins are not available yet.
 
+## Sandstorm
+
+After 200 points, a sandstorm can arrive at random. A sound and a Sandstorm! warning come 3 seconds before it. The screen then turns yellow and sand hides the far distance for a few seconds. Obstacles close to the dinosaur stay visible.
+
+During a storm the game does not speed up, obstacles are spaced further apart, cacti do not come in groups, and no new item paths appear. After you survive it, the storm uncovers a fossil or a few coins. Storms are at least 40 seconds apart. With reduced motion, there is no flying sand and the warning does not blink.
+
 ## Museum
 
 The museum is a full page with one paper for Tyrannosaurus rex and one for Triceratops. A dinosaur you have not collected is black and its name is hidden. Each fossil you find appears in its place on the skeleton. When all three are found, the whole skeleton, the living dinosaur, its name and its facts appear. The page also shows your coins and Golden Relics.

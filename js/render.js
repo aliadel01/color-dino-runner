@@ -160,6 +160,7 @@ function draw(showHitboxes) {
   drawItems();
   drawDust();
   drawDino();
+  drawStorm();
   drawScore();
   drawLootHud();
   drawPerfect();
