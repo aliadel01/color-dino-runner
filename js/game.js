@@ -19,9 +19,10 @@ function reset() {
   obstacles = []; dust = [];
   distance = 0; speed = START_SPEED; nextSpawn = 500;
   milestone = 0; flash = 0;
+  resetDodge();
 }
 
-const score = () => Math.floor(distance / 25);
+const score = () => Math.floor(distance / 25) + dodge.bonus;
 const isLow = () => ducking && y === 0;
 
 function jump() {
@@ -112,6 +113,7 @@ function step(dt) {
   updateDino(dt);
   updateObstacles(scroll);
   if (collides()) gameOver();
+  else updateDodge(dt);
 }
 
 reset();

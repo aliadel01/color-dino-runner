@@ -160,6 +160,7 @@ function draw(showHitboxes) {
   drawDust();
   drawDino();
   drawScore();
+  drawPerfect();
   drawOverlay();
   if (showHitboxes) drawHitboxes();
 }
