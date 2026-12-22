@@ -23,6 +23,7 @@ function reset() {
   resetLoot();
   resetStorm();
   resetEffects();
+  resetPersona();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;
@@ -136,6 +137,7 @@ function step(dt) {
   if (hitSomething()) gameOver();
   else {
     updateDodge(dt);
+    updatePersona(dt);
     updateLoot(dt, scroll);
     updateEffects(dt, scroll);
   }

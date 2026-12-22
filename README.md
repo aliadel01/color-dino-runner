@@ -100,6 +100,16 @@ Open it with M or the Museum button. Close it with Back to game, M, Space, P or 
 - The cycle repeats every 1,000 points.
 - Bonus points count toward the cycle, so Perfect Dodges bring night sooner.
 
+## Dinosaur personality
+
+- The legs move faster and the body leans forward as the game speeds up.
+- The dinosaur stretches when it jumps and squashes when it lands or stomps.
+- It hops with a ! at milestones, sweats after a near miss and wears sunglasses at a combo of 5 or more.
+- When it crashes, it is knocked back and stars circle its head.
+- Before the first run it breathes, then dozes off.
+
+These change only how the dinosaur looks, never its hitboxes. With reduced motion, the squash is smaller and the lean, hop and knockback are off.
+
 ## Effects and comfort
 
 - Running animation, dust, and moving clouds and mountains.

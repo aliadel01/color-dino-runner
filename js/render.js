@@ -106,13 +106,6 @@ function drawDust() {
   ctx.globalAlpha = 1;
 }
 
-function drawDino() {
-  const frame = state === 'run' ? (time * 10 | 0) % 2 : 0;
-  const name = state === 'over' ? 'dead' : isLow() ? 'duck' : y < 0 ? 'jump' : frame ? 'run2' : 'run1';
-  const bob = state === 'run' && y === 0 ? frame * 2 : 0;
-  drawSprite(name, DINO_X, GROUND + y - IMG[name].height / 2 + 2 - bob);
-}
-
 function drawScore() {
   fillRect('rgba(255,246,227,.85)', width - 192, 8, 182, 28);
   if (flash > 0 && !((flash * 8 | 0) % 2)) return; // blink on milestones
@@ -165,7 +158,7 @@ function draw(showHitboxes) {
   drawObstacles();
   drawItems();
   drawDust();
-  drawDino();
+  drawPersona();
   drawStorm();
   drawScore();
   drawLootHud();
