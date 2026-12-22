@@ -13,6 +13,10 @@ Desert Run is a pixel art endless runner. Run as far as you can, avoid obstacles
 
 Pressing duck in the air makes you fall faster.
 
+### Cut jump
+
+Jump, then press duck in the air at the right moment to shorten the jump and land sooner. It uses the same duck control, so there is no extra button. Some items are placed to reward this move.
+
 ## Obstacles
 
 - **Barrel cactus:** short, can come in groups.
@@ -48,10 +52,11 @@ Items start to appear after 30 points. Touch an item to collect it.
 
 | Item | How it appears | How to get it |
 | --- | --- | --- |
-| Ancient Coins | Five coins in the shape of a jump, sometimes over a barrel cactus | Jump along the path |
+| Ancient Coins | Five coins in the shape of a jump, sometimes over a barrel cactus | Jump along the path. Some paths need a cut jump |
 | Dinosaur Fossils | Three parts (skull, tail, leg), after 120 points | See below |
 | Golden Relics | Only at night, with a combo of 3 or more | Reach the top of a jump |
 
+- **Cut jump coins:** after 80 points, some coin paths rise over a barrel cactus and then drop sharply. Jump, then press duck near the top to follow them down. A full jump misses the last coin.
 - **Fossil behind a barrel cactus:** jump the cactus, then press duck in the air to drop onto the fossil. A very precisely timed early jump can also reach it.
 - **Fossil under a pterodactyl:** duck under the pterodactyl. Jumping over it misses the fossil.
 - **Fossil order:** you find the skull first, then the tail, then the leg. After all three, fossils stop appearing.

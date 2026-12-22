@@ -48,6 +48,10 @@ function spawnTreasure() {
       add('fossil', (BIRD.w / 2) / v, 14);
       end = 0.3;
     }
+  } else if (score() > 80 && Math.random() < 0.35) {
+    // Cut jump: clear the barrel, then press Duck in the air to follow the coins down.
+    barrel(0.2);
+    for (const [t, up] of [[0.08, 82], [0.2, 131], [0.3, 131], [0.38, 92], [0.46, 18]]) add('coin', t, up);
   } else {
     // Coins trace the shape of a jump, sometimes over a barrel.
     for (const t of [0.08, 0.2, 0.33, 0.45, 0.57]) add('coin', t, 31 + jumpHeight(t));
