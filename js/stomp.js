@@ -5,7 +5,7 @@ const STOMP_SLACK = 14;      // how far below the cactus top still counts
 const STOMP_BOUNCE = -420;
 
 function stomp(cactus) {
-  const coins = 1 + (Math.random() * 2 | 0);
+  const coins = 3;
   loot.coins += coins;
   saveLoot();
   for (let i = 0; i < coins; i++) {

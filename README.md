@@ -71,7 +71,7 @@ Your collection is saved in the browser as soon as you pick up an item, and it s
 
 ## Dino Stomp
 
-After 50 points, some cacti are dry: brown and cracked. Jump, hold duck in the air and come down on top of one to break it. The whole group breaks, one cactus after another, you bounce a little and you get one or two coins. A group is either all dry or all green. Hitting a dry cactus from the side ends the run, and green cacti cannot be broken. A stomp does not count as a Perfect Dodge and does not reset your combo. No new dry cacti appear during a sandstorm.
+After 50 points, some cacti are dry: brown and cracked. Jump, hold duck in the air and come down on top of one to break it. The whole group breaks, one cactus after another, you bounce a little and you get three coins. A group is either all dry or all green. Hitting a dry cactus from the side ends the run, and green cacti cannot be broken. A stomp does not count as a Perfect Dodge and does not reset your combo. No new dry cacti appear during a sandstorm.
 
 ## Ground effects
 
