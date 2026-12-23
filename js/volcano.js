@@ -35,6 +35,7 @@ function updateVolcano(dt) {
     if (volcano.time >= volcanoLevel().end) {
       Object.assign(volcano, { time: 0, wait: 30 + Math.random() * 20, leaving: true, nextRock: ERUPT, message: 1.5 });
       volcano.level++;
+      achieve('volcano', volcano.level);
       nextSpawn = speed * 0.8;
     }
   }

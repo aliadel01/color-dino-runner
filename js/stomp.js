@@ -17,6 +17,7 @@ function stomp(cactus) {
     o.broken = 0.001 + Math.abs(i - at) * 0.08;
     o.passed = true;          // no Perfect Dodge, and the combo is kept
   });
+  if (!tut.on) cactiBroken(cactus.group.length);
   vy = STOMP_BOUNCE;
   fx.shake = 0.12;
   beep(180, 60, .18, 'square');

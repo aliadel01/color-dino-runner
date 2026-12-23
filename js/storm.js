@@ -17,6 +17,7 @@ function updateStorm(dt) {
     storm.time += dt;
     if (storm.time >= stormEnd()) {
       storm.level++;
+      achieve('storm', storm.level);
       storm.time = 0;
       storm.wait = 40 + Math.random() * 25;
       storm.reward = true;

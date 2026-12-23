@@ -35,6 +35,7 @@ const isLow = () => ducking && y === 0;
 function jump() {
   unlockAudio();
   if (museumOpen) { closeMuseum(); return; }
+  if (achievementsOpen) { closeAchievements(); return; }
   if (state === 'pause') { state = 'run'; return; }
   if (state !== 'run') {
     if (state === 'over' && time - deadAt < RETRY_DELAY) return;
@@ -47,6 +48,7 @@ function jump() {
 
 function togglePause() {
   if (museumOpen) { closeMuseum(); return; }
+  if (achievementsOpen) { closeAchievements(); return; }
   if (state === 'run') state = 'pause';
   else if (state === 'pause') state = 'run';
 }
@@ -143,6 +145,7 @@ function step(dt) {
   if (hitSomething()) gameOver();
   else {
     updateDodge(dt);
+    achieve('runner', score());
     updatePersona(dt);
     updateLoot(dt, scroll);
     updateEffects(dt, scroll);

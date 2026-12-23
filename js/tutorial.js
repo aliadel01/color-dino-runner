@@ -66,6 +66,7 @@ function finishTutorial() {
 // The Tutorial button or T: skip it, or play it again.
 function toggleTutorial() {
   if (museumOpen) closeMuseum();
+  if (achievementsOpen) closeAchievements();
   if (tut.on) finishTutorial();
   else try { localStorage.removeItem(TUTORIAL_KEY); } catch (e) {}
   reset();

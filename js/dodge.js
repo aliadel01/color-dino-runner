@@ -51,6 +51,7 @@ function finishDodge(o) {
   }
   if (!perfect) { dodge.combo = 0; return; }
   dodge.combo++;
+  achieve('dodge', dodge.combo);
   dodge.points = DODGE_POINTS * Math.min(dodge.combo, MAX_COMBO);
   dodge.bonus += dodge.points;
   dodge.show = 0.8;

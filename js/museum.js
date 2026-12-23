@@ -42,6 +42,7 @@ function closeMuseum() {
 
 function toggleMuseum() {
   if (museumOpen) return closeMuseum();
+  if (achievementsOpen) closeAchievements();
   museumOpen = true;
   if (state === 'run') state = 'pause';
   museumPageEl.innerHTML = `<div><h1>Museum</h1>
