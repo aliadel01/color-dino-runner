@@ -7,7 +7,6 @@ const MOVE_KEYS = { Digit3: 'tall', Digit4: 'cut', Digit5: 'hop', Digit6: 'stomp
 
 // Start a run with a clear road and no other event.
 function cleanRun() {
-  if (museumOpen) closeMuseum();
   if (tut.on) { finishTutorial(); tut.on = false; reset(); }
   else if (state === 'ready' || state === 'over') reset();
   state = 'run';

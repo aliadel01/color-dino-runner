@@ -34,7 +34,6 @@ const isLow = () => ducking && y === 0;
 
 function jump() {
   unlockAudio();
-  if (museumOpen) { closeMuseum(); return; }
   if (achievementsOpen) { closeAchievements(); return; }
   if (state === 'pause') { state = 'run'; return; }
   if (state !== 'run') {
@@ -47,7 +46,6 @@ function jump() {
 }
 
 function togglePause() {
-  if (museumOpen) { closeMuseum(); return; }
   if (achievementsOpen) { closeAchievements(); return; }
   if (state === 'run') state = 'pause';
   else if (state === 'pause') state = 'run';

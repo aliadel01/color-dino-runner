@@ -51,7 +51,7 @@ function showToast() {
 }
 
 const achievementsPageEl = document.createElement('section');
-achievementsPageEl.className = 'museum';   // same page style as the museum
+achievementsPageEl.className = 'game-page';
 achievementsPageEl.hidden = true;
 document.body.append(achievementsPageEl);
 
@@ -62,7 +62,6 @@ function closeAchievements() {
 
 function toggleAchievements() {
   if (achievementsOpen) return closeAchievements();
-  if (museumOpen) closeMuseum();
   achievementsOpen = true;
   if (state === 'run') state = 'pause';
   achievementsPageEl.innerHTML = `<div><h1>Achievements</h1><button>Back to game</button>` +

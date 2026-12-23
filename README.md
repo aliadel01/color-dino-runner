@@ -9,7 +9,7 @@ Desert Run is a pixel art endless runner. Run as far as you can, avoid obstacles
 | Start, jump, retry | Space or ↑ | Jump button or tap the game |
 | Duck | Hold ↓ | Hold Duck button |
 | Pause or resume | P or Esc | Pause button |
-| Open or close the museum | M | Museum button |
+| Open or close achievements | A | Awards button |
 | Sound on or off | S | Sound button |
 | Skip or replay the tutorial | T | Tutorial button |
 | Show hitboxes | H | Not available |
@@ -60,13 +60,9 @@ Items start to appear after 30 points. Touch an item to collect it.
 | Item | How it appears | How to get it |
 | --- | --- | --- |
 | Ancient Coins | Five coins in the shape of a jump, sometimes over a barrel cactus | Jump along the path. Some paths need a cut jump |
-| Dinosaur Fossils | Skull, tail and leg for each of two dinosaurs, after 120 points | See below |
 | Golden Relics | Only at night, with a combo of 3 or more | Reach the top of a jump |
 
 - **Cut jump coins:** after 80 points, some coin paths rise over a barrel cactus and then drop sharply. Jump, then press duck near the top to follow them down. A full jump misses the last coin.
-- **Fossil behind a barrel cactus:** jump the cactus, then press duck in the air to drop onto the fossil. A very precisely timed early jump can also reach it.
-- **Fossil under a pterodactyl:** duck under the pterodactyl. Jumping over it misses the fossil.
-- **Fossil order:** you find the T. rex skull, tail and leg first, then the same parts of Triceratops. After all six, fossils stop appearing.
 - **Golden Relics:** a relic disappears if your combo drops below 3 before you reach it.
 
 Your collection is saved in the browser as soon as you pick up an item, and it stays between runs. The counter at the top left shows your totals. Collectibles do not add to your score. Skins are not available yet.
@@ -83,7 +79,7 @@ Small rocks crumble when the dinosaur runs over them, and dust flies when it lan
 
 After 200 points, a sandstorm can arrive at random. A sound and a Sandstorm! warning come 3 seconds before it. The screen then turns yellow and sand hides the far distance for a few seconds. Obstacles close to the dinosaur stay visible.
 
-During a storm the game does not speed up, obstacles are spaced further apart, cacti do not come in groups, and no new item paths appear. After you survive it, the storm uncovers a fossil or a few coins. Storms are at least 40 seconds apart. With reduced motion, there is no flying sand and the warning does not blink.
+During a storm the game does not speed up, obstacles are spaced further apart, cacti do not come in groups, and no new item paths appear. After you survive it, the storm uncovers a few coins. Storms are at least 40 seconds apart. With reduced motion, there is no flying sand and the warning does not blink.
 
 ## Volcano
 
@@ -124,12 +120,6 @@ After 100 points, a mail ostrich visits from time to time. The road clears, it r
 If you miss, the ostrich shakes its head and leaves.
 
 The chili lets the dinosaur breathe fire for 8 seconds. The fire burns cacti and pterodactyls, but not volcanic rocks. The dinosaur glows red and blinks when the time is almost over. The ostrich never arrives during a sandstorm or a volcano.
-
-## Museum
-
-The museum is a full page with one paper for Tyrannosaurus rex and one for Triceratops. A dinosaur you have not collected is black and its name is hidden. Each fossil you find appears in its place on the skeleton. When all three are found, the whole skeleton, the living dinosaur, its name and its facts appear. The page also shows your coins and Golden Relics.
-
-Open it with M or the Museum button. Close it with Back to game, M, Space, P or Esc. Opening it during a run pauses the game.
 
 ## Score and difficulty
 

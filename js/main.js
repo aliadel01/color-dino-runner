@@ -4,7 +4,6 @@ let showHitboxes = false;
 addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
   else if (e.code === 'ArrowDown') { e.preventDefault(); ducking = true; }
-  else if (e.code === 'KeyM') { if (!e.repeat) toggleMuseum(); }
   else if (e.code === 'KeyA') { if (!e.repeat) toggleAchievements(); }
   else if (e.code === 'KeyT') { if (!e.repeat) toggleTutorial(); }
   else if (e.code === 'KeyS') { if (!e.repeat) pressMute(); }
@@ -27,8 +26,6 @@ for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
   duckButton.addEventListener(type, () => ducking = false);
 }
 document.getElementById('pause').addEventListener('click', e => { togglePause(); e.currentTarget.blur(); });
-
-document.getElementById('museum').addEventListener('click', e => { toggleMuseum(); e.currentTarget.blur(); });
 
 document.getElementById('achievements').addEventListener('click', e => { toggleAchievements(); e.currentTarget.blur(); });
 

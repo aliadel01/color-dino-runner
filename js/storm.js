@@ -31,16 +31,12 @@ function updateStorm(dt) {
   }
 }
 
-// The storm uncovers a buried fossil or a few coins. Called from spawn().
+// The storm uncovers a few coins. Called from spawn().
 function spawnReward() {
   if (!storm.reward) return false;
   storm.reward = false;
   const v = speed * Math.max(0.75, Math.min(1, width / 800));
-  if (loot.fossils < FOSSIL_PARTS.length && Math.random() < 0.5) {
-    items.push({ type: 'fossil', x: width, y: GROUND - 18 });
-  } else {
-    for (let i = 0; i < 3; i++) items.push({ type: 'coin', x: width + i * 34, y: GROUND - 31 });
-  }
+  for (let i = 0; i < 3; i++) items.push({ type: 'coin', x: width + i * 34, y: GROUND - 31 });
   nextSpawn = v * 0.8;
   return true;
 }

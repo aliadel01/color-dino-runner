@@ -11,18 +11,14 @@ button:active{transform:translateY(3px);border-bottom-width:2px}
 button:focus-visible{outline:3px solid var(--ink)}
 p{text-align:center;font-size:13px}
 .pad .pause{flex:.6}
-.museum{position:fixed;inset:0;z-index:5;overflow-y:auto;background:var(--page);padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));user-select:text}
-.museum[hidden]{display:none}
-.museum>div{max-width:700px;margin:0 auto}
-.museum h1{text-align:center;margin:8px 0}
-.museum button{width:100%;padding:12px 0}
+.game-page{position:fixed;inset:0;z-index:5;overflow-y:auto;background:var(--page);padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));user-select:text}
+.game-page[hidden]{display:none}
+.game-page>div{max-width:700px;margin:0 auto}
+.game-page h1{text-align:center;margin:8px 0}
+.game-page button{width:100%;padding:12px 0}
 .paper{background:#fff6e3;color:#3b2414;border:3px solid #8a4a25;box-shadow:5px 5px 0 rgba(0,0,0,.25);padding:16px;margin:18px 0}
 .paper h2{margin:0 0 4px;font-size:20px}
 .paper p{text-align:left;line-height:1.5}
-.layers{position:relative}
-.layers img,.alive{display:block;width:100%}
-.layers img+img{position:absolute;top:0;left:0}
-.hidden-art{filter:brightness(0)}
 .medals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .medals figure{margin:0;text-align:center;font-size:12px}
 .medals img{width:96px;max-width:100%}

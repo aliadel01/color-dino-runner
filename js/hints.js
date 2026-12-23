@@ -14,7 +14,6 @@ const HINTS = [
   ['duck', 'Hold ' + DUCK + ' to get under the flyer', () => obstacles.find(o => o.bird && GROUND - o.y >= 74 && near(o)), true],
   ['stomp', 'Dry cactus: jump, then hold ' + DUCK + ' to stomp it', () => obstacles.find(o => o.dry && near(o)), true],
   ['cut', 'In the air, press ' + DUCK + ' to drop and grab low coins', item(i => i.type === 'coin' && i.y === GROUND - 18), true],
-  ['fossil', 'Grab the fossil! It goes to your Museum', item(i => i.type === 'fossil'), true],
   ['relic', 'Golden Relic: jump right up to it', item(i => i.type === 'relic'), true],
   ['storm', 'Sandstorm coming: watch closely', () => storm.time > 0 && storm.time < WARNING && storm, false],
   ['perfect', 'Jump late, just in time, for a PERFECT! bonus', () => score() > 40 && cactus(), false],
