@@ -24,6 +24,7 @@ function reset() {
   resetStorm();
   resetEffects();
   resetPersona();
+  resetTutorial();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;

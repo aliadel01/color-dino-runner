@@ -18,6 +18,10 @@ Pressing duck in the air makes you fall faster.
 
 Jump, then press duck in the air at the right moment to shorten the jump and land sooner. It uses the same duck control, so there is no extra button. Some items are placed to reward this move.
 
+## Tutorial
+
+Your first run starts with four short lessons: jumping, ducking, stomping dry cacti and dropping fast to grab low coins. The game freezes at the right moment and waits until you do the action. If you miss, the lesson starts again. Practice coins do not count. Press T or the Tutorial button to skip it or play it again. Replaying it ends the current run.
+
 ## Obstacles
 
 - **Barrel cactus:** short, can come in groups.

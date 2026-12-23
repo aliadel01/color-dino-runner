@@ -163,6 +163,7 @@ function draw(showHitboxes) {
   drawScore();
   drawLootHud();
   drawPerfect();
+  drawTutorial();
   drawOverlay();
   if (showHitboxes) drawHitboxes();
 }
