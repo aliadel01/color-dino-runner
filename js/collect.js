@@ -65,6 +65,7 @@ function spawnTreasure() {
 }
 
 function collect(item) {
+  if (item.type === 'chili') return breatheFire();
   if (item.type === 'coin') {
     loot.coins++;
     beep(990, 1480, .07, 'square');
@@ -92,8 +93,9 @@ function updateLoot(dt, scroll) {
     if (item.type === 'relic' && dodge.combo < RELIC_COMBO) return false;
     const hit = boxes.some(([x, y, w, h]) =>
       x < item.x + 11 && x + w > item.x - 11 && y < item.y + 11 && y + h > item.y - 11);
-    if (hit) collect(item);
-    return !hit && item.x > -20;
+    const got = hit && !(item.lock && item.lock.broken === undefined);
+    if (got) collect(item);
+    return !got && item.x > -20;
   });
 }
 
@@ -104,9 +106,13 @@ function drawItems() {
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   };
-  for (const { type, x, y } of items) {
+  for (const { type, x, y, lock } of items) {
     if (type === 'coin') {
       dot(x, y, 9, '#8a4a25'); dot(x, y, 7, '#ffd23f'); fillRect('#8a4a25', x - 1, y - 4, 3, 8);
+    } else if (type === 'chili') {
+      if (lock && lock.broken === undefined) ctx.globalAlpha = 0.45;
+      drawSprite('chili', x - 16, y - 16);
+      ctx.globalAlpha = 1;
     } else if (type === 'fossil') {
       for (const [dx, dy] of [[-10, -4], [-10, 4], [10, -4], [10, 4]]) dot(x + dx, y + dy, 6, '#3b2414');
       fillRect('#3b2414', x - 10, y - 5, 20, 10);

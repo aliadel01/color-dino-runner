@@ -23,6 +23,7 @@ function reset() {
   resetLoot();
   resetStorm();
   resetVolcano();
+  resetOstrich();
   resetEffects();
   resetPersona();
   resetTutorial();
@@ -51,7 +52,7 @@ function togglePause() {
 }
 
 function spawn() {
-  if (volcanoBusy()) return;
+  if (volcanoBusy() || ostrichBusy()) return;
   if (spawnReward()) return;
   if (!storm.time && spawnTreasure()) return;
   if (score() > 60 && Math.random() < 0.35) {
@@ -128,7 +129,7 @@ function step(dt) {
   updateStorm(dt);
   updateVolcano(dt);
   // Narrow screens scroll a bit slower to leave time to react.
-  const scroll = speed * Math.max(0.75, Math.min(1, width / 800)) * dt;
+  const scroll = speed * Math.max(0.75, Math.min(1, width / 800)) * ostrichPace() * dt;
   distance += scroll;
 
   flash -= dt;
@@ -137,6 +138,7 @@ function step(dt) {
   updateDust(dt, scroll);
   updateDino(dt);
   updateObstacles(scroll);
+  updateOstrich(dt, scroll);
   updateStomp(dt);
   if (hitSomething()) gameOver();
   else {

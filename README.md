@@ -22,7 +22,7 @@ Jump, then press duck in the air at the right moment to shorten the jump and lan
 
 ## Tutorial
 
-Your first run starts with four short lessons: jumping, ducking, stomping dry cacti and dropping fast to grab low coins. The game freezes at the right moment and waits until you do the action. If you miss, the lesson starts again. Practice coins do not count. Press T or the Tutorial button to skip it or play it again. Replaying it ends the current run.
+Your first run starts with five short lessons: jumping, ducking, the short hop (hold duck, then jump), stomping dry cacti and dropping fast to grab low coins. The game freezes at the right moment and waits until you do the action. If you miss, the lesson starts again. Practice coins do not count. Press T or the Tutorial button to skip it or play it again. Replaying it ends the current run.
 
 ## Obstacles
 
@@ -108,6 +108,22 @@ Sandstorms and volcanoes each have three levels, counted separately. The first o
 | 3 | 11 seconds, densest sand, shortest view | 18 seconds, fastest rocks, most pairs and flying rocks |
 
 The values are in `js/config.js`.
+
+## Mail ostrich
+
+After 100 points, a mail ostrich visits from time to time. The road clears, it rushes in and tosses a fire chili ahead without stopping. Getting it takes one of five moves:
+
+| Move | What to do |
+| --- | --- |
+| Top of a jump | Jump over a tall cactus |
+| Cut jump | Jump over a barrel cactus, then press duck to drop |
+| Short hop | Hold duck, then jump: under a pterodactyl, over a barrel cactus |
+| Stomp and bounce | Break the dry cacti and grab the chili on the way up. It stays faded until they break |
+| Two jumps | Cut jump onto the chili, then jump again right away |
+
+If you miss, the ostrich shakes its head and leaves.
+
+The chili lets the dinosaur breathe fire for 8 seconds. The fire burns cacti and pterodactyls, but not volcanic rocks. The dinosaur glows red and blinks when the time is almost over. The ostrich never arrives during a sandstorm or a volcano.
 
 ## Museum
 

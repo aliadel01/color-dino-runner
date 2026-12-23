@@ -21,6 +21,15 @@ const LESSONS = [
     start: () => obstacles.push({ bird: true, x: width, y: GROUND - 74, w: BIRD.w, hit: BIRD.hit }),
     steps: [{ want: 'duck', say: DUCK + ' and keep holding', at: v => obstacles[0].x <= DINO_X + 84 + v * 0.2 }],
     won: () => passed() && tut.step > 0 },
+  { title: 'Short hop: duck + jump',
+    start: () => {
+      addBarrel(width, false);
+      obstacles[0].hit = HOP_BARREL_HIT;
+      obstacles.push({ bird: true, x: width + obstacles[0].w / 2 - BIRD.w / 2, y: GROUND - BIRD_OVER_HOP, w: BIRD.w, hit: BIRD.hit });
+    },
+    // One step for both buttons: freezing late is safe because the jump starts before any hit test.
+    steps: [{ want: 'hop', say: DUCK + ' + ' + JUMP, at: v => obstacles[0].x + 9 <= DINO_X + 52 + v * 0.05 }],
+    won: () => passed() && tut.step > 0 },
   { title: 'Stomp dry cacti',
     start: () => { const g = []; addBarrel(width, true, g); addBarrel(width + 31, true, g); },
     steps: [
@@ -84,7 +93,8 @@ function tutorialStep(dt) {
   const lesson = LESSONS[tut.lesson], next = lesson.steps[tut.step];
   if (next && !tut.waiting && next.at(v)) { tut.waiting = true; jumpBuffer = 0; }
   if (tut.waiting) {
-    if (next.want === 'jump' ? jumpBuffer > 0 : ducking) { tut.waiting = false; tut.step++; }
+    const done = next.want === 'duck' ? ducking : jumpBuffer > 0 && (next.want !== 'hop' || ducking);
+    if (done) { tut.waiting = false; tut.step++; }
     else { jumpBuffer = 0; return; }
   }
 

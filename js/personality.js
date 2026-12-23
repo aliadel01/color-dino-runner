@@ -35,6 +35,21 @@ function updatePersona(dt) {
   }
 }
 
+const redCopies = new Map();
+function redCopy(img) {
+  if (!redCopies.has(img)) {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = '#ff1e00';
+    g.fillRect(0, 0, c.width, c.height);
+    redCopies.set(img, c);
+  }
+  return redCopies.get(img);
+}
+
 function drawPersona() {
   const over = state === 'over', idle = state === 'ready';
   const frame = state === 'run' ? (persona.stride | 0) % 2 : 0;
@@ -77,6 +92,12 @@ function drawPersona() {
   const art = face && FACES[face].naturalWidth ? FACES[face] : img;
   const artHeight = face === 'sleep' && art !== img ? IMG.duck.height / 2 || h : h;
   ctx.drawImage(art, -w / 2, -artHeight, artHeight * art.width / art.height, artHeight);
+  // Glows red while breathing fire, and blinks in the last two seconds.
+  if (!over && ostrich.fire > 0 && (ostrich.fire > 2 || reducedMotion || (ostrich.fire * 6 | 0) % 2)) {
+    ctx.globalAlpha = 0.45;
+    ctx.drawImage(redCopy(art), -w / 2, -artHeight, artHeight * art.width / art.height, artHeight);
+    ctx.globalAlpha = 1;
+  }
   if (!over && dodge.combo >= MAX_COMBO) {            // sunglasses at full combo
     const [ex, ey] = EYE[isLow() ? 'duck' : 'run'];
     const gx = ex * h - w / 2, gy = ey * h;

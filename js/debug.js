@@ -1,0 +1,32 @@
+// Testing only: number keys start events at once. Remove its <script> tag before release.
+let forcedMove;
+const realToss = tossChallenge;
+tossChallenge = () => realToss(forcedMove);     // undefined keeps the random pick
+
+const MOVE_KEYS = { Digit3: 'tall', Digit4: 'cut', Digit5: 'hop', Digit6: 'stomp', Digit7: 'double' };
+
+// Start a run with a clear road and no other event.
+function cleanRun() {
+  if (museumOpen) closeMuseum();
+  if (tut.on) { finishTutorial(); tut.on = false; reset(); }
+  else if (state === 'ready' || state === 'over') reset();
+  state = 'run';
+  resetStorm(); resetVolcano(); resetOstrich();
+  storm.wait = volcano.wait = ostrich.wait = 1e9;   // no random events while testing
+  obstacles = []; items = []; nextSpawn = 800;
+}
+
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.code === 'Digit1') { cleanRun(); storm.time = 0.001; }
+  else if (e.code === 'Digit2') {
+    cleanRun();
+    const wake = 1;
+    Object.assign(volcano, { shown: 0.001, x: width + 200, wake, fake: false,
+      pace: (width + 140) / (wake + volcanoLevel().end) });
+  } else if (MOVE_KEYS[e.code]) {
+    cleanRun();
+    forcedMove = MOVE_KEYS[e.code];
+    go('clear');
+  } else if (e.code === 'Digit8') dodge.bonus += (450 - score() % 1000 + 1000) % 1000;   // jump to night
+});

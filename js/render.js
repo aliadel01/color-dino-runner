@@ -163,6 +163,7 @@ function draw(showHitboxes) {
   drawItems();
   drawDust();
   drawPersona();
+  drawOstrich();
   drawStorm();
   drawVolcanoWarning();
   drawScore();
