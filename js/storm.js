@@ -1,28 +1,32 @@
 // Sandstorm: a random event with a clear warning and a reward for surviving.
 const STORM_SCORE = 200;                 // no storms before this score
-const WARNING = 3, FADE = 1, FULL = 7;   // seconds
-const STORM_END = WARNING + FADE + FULL + FADE;
+const WARNING = 3, FADE = 1;             // seconds
+const stormLevel = () => levelOf(STORM_LEVELS, storm.level);
+const stormEnd = () => WARNING + FADE + stormLevel().full + FADE;
 
 // time is 0 when there is no storm
-const storm = { time: 0, wait: 0, reward: false, message: 0 };
+const storm = { time: 0, wait: 0, reward: false, message: 0, level: 0 };
 
 function resetStorm() {
-  Object.assign(storm, { time: 0, wait: 3 + Math.random() * 15, reward: false, message: 0 });
+  Object.assign(storm, { time: 0, wait: 3 + Math.random() * 15, reward: false, message: 0, level: START_LEVEL });
 }
 
 function updateStorm(dt) {
   storm.message -= dt;
   if (storm.time > 0) {
     storm.time += dt;
-    if (storm.time >= STORM_END) {
+    if (storm.time >= stormEnd()) {
+      storm.level++;
       storm.time = 0;
       storm.wait = 40 + Math.random() * 25;
       storm.reward = true;
       storm.message = 1.5;
     }
-  } else if (score() >= STORM_SCORE && (storm.wait -= dt) <= 0) {
+  } else if (!volcano.shown && score() >= STORM_SCORE && (storm.wait -= dt) <= 0) {
     storm.time = dt;
-    for (let i = 0; i < 3; i++) beep(300, 600, .3, 'triangle', i * 0.45);
+    // A stronger storm howls lower and longer.
+    const k = Math.min(storm.level, 2);
+    for (let i = 0; i < 3 + k * 2; i++) beep(300 - k * 80, 600 - k * 150, .3 + k * .1, k ? 'sawtooth' : 'triangle', i * 0.45);
   }
 }
 
@@ -44,17 +48,18 @@ function drawStorm() {
   const t = storm.time;
   if (t > 0) {
     // 0 during the warning, then fades in, holds and fades out
-    const k = Math.max(0, Math.min(1, (t - WARNING) / FADE, (STORM_END - t) / FADE));
-    fillRect(`rgba(222,176,92,${0.38 * k})`, 0, 0, width, HEIGHT);
+    const k = Math.max(0, Math.min(1, (t - WARNING) / FADE, (stormEnd() - t) / FADE));
+    const power = Math.min(storm.level, 2);        // darker and wilder each time
+    fillRect(`rgba(${222 - power * 45},${176 - power * 60},${92 - power * 45},${(0.38 + power * 0.1) * k})`, 0, 0, width, HEIGHT);
 
     // Haze thickens smoothly with distance, from the dinosaur to the right edge.
     // At high speed or on narrow screens it thins out, to leave time to react.
     const x0 = DINO_X + 100;
-    const react = DINO_X + 84 + speed * Math.max(0.75, Math.min(1, width / 800)) * 0.65;
+    const react = DINO_X + 84 + speed * Math.max(0.75, Math.min(1, width / 800)) * stormLevel().react;
     const haze = ctx.createLinearGradient(x0, 0, Math.max(width, x0 + (react - x0) * 2), 0);
     for (let i = 0; i <= 10; i++) {
       const p = i / 10;
-      haze.addColorStop(p, `rgba(218,164,66,${0.9 * k * p * p * (3 - 2 * p)})`);
+      haze.addColorStop(p, `rgba(218,164,66,${stormLevel().haze * k * p * p * (3 - 2 * p)})`);
     }
     fillRect(haze, 0, 0, width, HEIGHT);
 
@@ -73,11 +78,11 @@ function drawStorm() {
     }
 
     if (!reducedMotion) {
-      const count = 40 + Math.round(120 * k);
+      const count = 40 + Math.round((120 + power * 110) * k);
       for (let i = 0; i < count; i++) {
-        const x = width - (time * (380 + i % 7 * 70) + i * 97) % (width + 30);
+        const x = width - (time * (380 + i % 7 * 70) * (1 + power * 0.4) + i * 97) % (width + 30);
         const y = (i * 53) % HEIGHT + Math.sin(time * 3 + i) * 6;
-        fillRect(`rgba(255,228,160,${0.25 + i % 4 * 0.15})`, x, y, 2 + i % 4 * 2, 1 + i % 2);
+        fillRect(`rgba(255,228,160,${0.25 + i % 4 * 0.15})`, x, y, 2 + i % 4 * 2 + power * 5, 1 + i % 2);
       }
     }
   }

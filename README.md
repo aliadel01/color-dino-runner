@@ -10,6 +10,8 @@ Desert Run is a pixel art endless runner. Run as far as you can, avoid obstacles
 | Duck | Hold ↓ | Hold Duck button |
 | Pause or resume | P or Esc | Pause button |
 | Open or close the museum | M | Museum button |
+| Sound on or off | S | Sound button |
+| Skip or replay the tutorial | T | Tutorial button |
 | Show hitboxes | H | Not available |
 
 Pressing duck in the air makes you fall faster.
@@ -83,6 +85,30 @@ After 200 points, a sandstorm can arrive at random. A sound and a Sandstorm! war
 
 During a storm the game does not speed up, obstacles are spaced further apart, cacti do not come in groups, and no new item paths appear. After you survive it, the storm uncovers a fossil or a few coins. Storms are at least 40 seconds apart. With reduced motion, there is no flying sand and the warning does not blink.
 
+## Volcano
+
+After 150 points, a dormant volcano can drift into the background. Sometimes it passes by quietly, so watch it: a faint puff of smoke does not always mean an eruption. There are never two quiet visits in a row. When it wakes up:
+
+1. It starts to smoke.
+2. After 2 seconds the ground shakes and lava glows. No new cacti or pterodactyls appear from here on.
+3. A Volcano! warning shows, and from second 4 rocks fall ahead of the dinosaur. A growing shadow shows where each one will land.
+4. Landed rocks stay on the road. Jump over them. Some land in pairs.
+5. Some rocks fly in low with a fire trail. Duck under them.
+
+An eruption lasts 14 to 18 seconds, depending on its level. The game does not speed up during it, and it never overlaps a sandstorm. Eruptions are at least 30 seconds apart. With reduced motion, the ground does not shake, the smoke stays still and the warning does not blink.
+
+## Event levels
+
+Sandstorms and volcanoes each have three levels, counted separately. The first one in a run is level 1, the next is level 2, and every one after that is level 3. The level is never shown: each one looks and sounds worse, with a darker sky, more ash, smoke or sand, lower sounds and a stronger shake. Quiet visits do not count. A new run starts again at level 1.
+
+| Level | Sandstorm | Volcano |
+| --- | --- | --- |
+| 1 | 7 seconds of thick sand | 14 seconds, rocks further apart |
+| 2 | 9 seconds, denser sand, obstacles closer | 16 seconds, faster rocks, more pairs and flying rocks |
+| 3 | 11 seconds, densest sand, shortest view | 18 seconds, fastest rocks, most pairs and flying rocks |
+
+The values are in `js/config.js`.
+
 ## Museum
 
 The museum is a full page with one paper for Tyrannosaurus rex and one for Triceratops. A dinosaur you have not collected is black and its name is hidden. Each fossil you find appears in its place on the skeleton. When all three are found, the whole skeleton, the living dinosaur, its name and its facts appear. The page also shows your coins and Golden Relics.
@@ -92,7 +118,7 @@ Open it with M or the Museum button. Close it with Back to game, M, Space, P or 
 ## Score and difficulty
 
 - Your score grows with distance, plus any Perfect Dodge bonus.
-- The game gets faster over time, up to a limit.
+- The game gets faster over time, up to a limit. It holds its speed during a sandstorm or an eruption.
 - A sound plays and the score flashes every 100 points.
 - Your high score is saved in the browser.
 
@@ -117,6 +143,7 @@ These change only how the dinosaur looks, never its hitboxes. With reduced motio
 ## Effects and comfort
 
 - Running animation, dust, and moving clouds and mountains.
+- The Sound button or S mutes all sounds. The choice is saved in the browser.
 - Sounds for jumping, collecting items, Perfect Dodges, milestones, and crashing.
 - The screen shakes when you crash.
 - If your device asks for reduced motion, the shake and the rising movement are off.

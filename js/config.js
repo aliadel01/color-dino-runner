@@ -22,3 +22,20 @@ const SKY = [
   [450, '#7a3f8f', '#ff9a52'], [550, '#1b0d3e', '#2e1d5c'], [850, '#1b0d3e', '#2e1d5c'],
   [1000, '#6a6fc4', '#ffc7a0'],
 ];
+
+// Event levels: each event in a run uses the next row. The last row repeats.
+const START_LEVEL = 0;   // set to 2 to test level 3 right away
+// full: seconds of thick sand, gap: obstacle spacing, haze: sand opacity, react: seconds of clear view
+const STORM_LEVELS = [
+  { full: 7,  gap: 1.25, haze: 0.88, react: 0.68 },
+  { full: 9,  gap: 1.15, haze: 0.93, react: 0.58 },
+  { full: 11, gap: 1.05, haze: 0.97, react: 0.5 },
+];
+// end: event length, every: seconds between rocks, fly and pair: chances, space: smallest gap in seconds
+const VOLCANO_LEVELS = [
+  { end: 14, every: 1.05, fly: 0.25, pair: 0.2,  space: 0.85 },
+  { end: 16, every: 0.92, fly: 0.32, pair: 0.35, space: 0.8 },
+  { end: 18, every: 0.82, fly: 0.4,  pair: 0.45, space: 0.75 },
+];
+const levelOf = (table, n) => table[Math.min(n, table.length - 1)];
+const levelName = (table, n) => ' Lv ' + (Math.min(n, table.length - 1) + 1);

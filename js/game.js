@@ -22,6 +22,7 @@ function reset() {
   resetDodge();
   resetLoot();
   resetStorm();
+  resetVolcano();
   resetEffects();
   resetPersona();
   resetTutorial();
@@ -50,6 +51,7 @@ function togglePause() {
 }
 
 function spawn() {
+  if (volcanoBusy()) return;
   if (spawnReward()) return;
   if (!storm.time && spawnTreasure()) return;
   if (score() > 60 && Math.random() < 0.35) {
@@ -71,7 +73,7 @@ function spawn() {
     }
   }
   nextSpawn = speed * (0.7 + Math.random() * 0.65) + 90;
-  if (storm.time) nextSpawn *= 1.2;   // more room during a storm
+  if (storm.time) nextSpawn *= stormLevel().gap;   // more room during a storm
 }
 
 function dinoBoxes() {
@@ -121,9 +123,10 @@ function updateObstacles(scroll) {
 }
 
 function step(dt) {
-  // The game does not speed up during a sandstorm.
-  if (!storm.time) speed = Math.min(MAX_SPEED, speed + ACCELERATION * dt);
+  // The game does not speed up during a sandstorm or an eruption.
+  if (!storm.time && !volcano.time) speed = Math.min(MAX_SPEED, speed + ACCELERATION * dt);
   updateStorm(dt);
+  updateVolcano(dt);
   // Narrow screens scroll a bit slower to leave time to react.
   const scroll = speed * Math.max(0.75, Math.min(1, width / 800)) * dt;
   distance += scroll;

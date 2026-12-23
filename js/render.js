@@ -93,7 +93,8 @@ function drawGround(night) {
 
 function drawObstacles() {
   for (const o of obstacles) {
-    if (o.dry) drawDryCactus(o);
+    if (o.rock) drawRock(o);
+    else if (o.dry) drawDryCactus(o);
     else drawSprite(o.bird ? 'bird' + ((time * 6 | 0) % 2) : o.kind, o.x, o.y);
   }
 }
@@ -137,8 +138,10 @@ function drawHitboxes() {
 
 function shakeScreen() {
   const shaking = !reducedMotion && state === 'over' && time - deadAt < 0.3;
+  const rumbling = !reducedMotion && state === 'run' && eventShake() > 0;
   canvas.style.transform = shaking
     ? 'translate(' + (Math.random() * 10 - 5) + 'px,' + (Math.random() * 8 - 4) + 'px)'
+    : rumbling ? 'translateX(' + ((Math.random() - 0.5) * eventShake()) + 'px)'
     // A light shake after a fast landing.
     : !reducedMotion && state === 'run' && fx.shake > 0 ? 'translateY(' + (Math.random() * 4 - 2) + 'px)' : '';
 }
@@ -152,6 +155,7 @@ function draw(showHitboxes) {
   drawSky(phase);
   drawCelestials(night);
   drawParallax('far', 0.1, 90, 1 - night * 0.5);
+  drawVolcano();
   drawParallax('near', 0.3, 55, 0.85 - night * 0.35);
   drawGround(night);
   drawEffects();
@@ -160,6 +164,7 @@ function draw(showHitboxes) {
   drawDust();
   drawPersona();
   drawStorm();
+  drawVolcanoWarning();
   drawScore();
   drawLootHud();
   drawPerfect();

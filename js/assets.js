@@ -17,6 +17,9 @@ const IMAGE_FILES = {
   ncloud2: 'assets/ncloud2.png',
   far: 'assets/far.png',
   near: 'assets/near.png',
+  volcano: 'assets/volcano.png',
+  volcano_hot: 'assets/volcano_hot.png',
+  rock: 'assets/rock.png',
 };
 
 const IMG = {};
