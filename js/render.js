@@ -4,13 +4,16 @@ const ctx = canvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function resize() {
-  const boxWidth = canvas.getBoundingClientRect().width;
+  // Phones get the Chrome dino size: 150px high, at most 600px wide.
+  const small = matchMedia('(max-width: 600px), (max-height: 500px)').matches;
+  canvas.style.height = small ? '158px' : '300px'; // 150 + 4px borders
+  canvas.style.maxWidth = small ? '608px' : '';
+  canvas.style.margin = small ? '0 auto' : '';
   const cw = canvas.clientWidth, ch = canvas.clientHeight;
   width = Math.max(420, Math.round(HEIGHT * cw / ch));
   const scale = (window.devicePixelRatio || 1) * cw / width;
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(HEIGHT * scale);
-  canvas.style.height = boxWidth < 420 ? cw * HEIGHT / width + 8 + 'px' : '300px';
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
@@ -121,10 +124,15 @@ function drawOverlay() {
     pause: ['Paused', 'Score ' + score(), 'resume'],
     over: ['Game over', 'Score ' + score(), 'retry'],
   }[state];
-  fillRect('rgba(255,246,227,.9)', width / 2 - 180, 60, 360, 100);
-  drawText(title, width / 2, 96, 28);
-  drawText(subtitle, width / 2, 122, 15);
-  drawText('Press Space or Jump to ' + action, width / 2, 146, 15);
+  const k = canvas.clientHeight < 200 ? 1.5 : 1;
+  ctx.save();
+  ctx.translate(width / 2, 110);
+  ctx.scale(k, k);
+  fillRect('rgba(255,246,227,.9)', -180, -50, 360, 100);
+  drawText(title, 0, -14, 28);
+  drawText(subtitle, 0, 12, 15);
+  drawText('Press Space or Jump to ' + action, 0, 36, 15);
+  ctx.restore();
 }
 
 function drawHitboxes() {
