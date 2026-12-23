@@ -20,6 +20,8 @@ const IMAGE_FILES = {
   volcano: 'assets/volcano.png',
   volcano_hot: 'assets/volcano_hot.png',
   rock: 'assets/rock.png',
+  smoke: 'assets/smoke.png',
+  flash: 'assets/flash.png',
 };
 
 const IMG = {};

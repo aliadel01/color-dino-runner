@@ -27,6 +27,7 @@ function updateVolcano(dt) {
     if (before < ERUPT && volcano.time >= ERUPT) beep(160, 40, .8, 'sawtooth');
     if (volcano.time >= volcano.nextRock && volcano.time < volcanoLevel().end - 1.5) {
       dropRock();
+      volcano.flashAt = volcano.time;
       if (volcano.level > 0) beep(90, 35, .25, 'square', .4);   // heavier thuds
       volcano.nextRock += volcanoLevel().every + Math.random() * 0.25;
     }
@@ -110,12 +111,16 @@ function drawVolcano() {
   const puff = volcano.fake && volcano.shown > volcano.wake && volcano.shown < volcano.wake + RUMBLE;
   if (t || puff) {
     const angry = t > RUMBLE;
-    const count = angry ? 8 + k * 6 : 5;
-    for (let i = 0; i < count; i++) {
-      const p = (moving * (0.45 + 0.15 * k) + i / count) % 1;
-      const r = 7 + p * (angry ? 18 + k * 12 : 14);
-      circle(x - p * (50 + k * 90), top - 4 - p * 85, r, angry ? `rgba(${55 - k * 15},${34 - k * 9},32,.75)` : 'rgba(150,135,130,.6)');
+    const count = angry ? 6 + k * 3 : 4;
+    for (let i = 0; i < count && IMG.smoke.naturalWidth; i++) {
+      const p = (moving * (0.3 + 0.1 * k) + i / count) % 1;
+      const size = 18 + p * (angry ? 46 + k * 24 : 28);
+      // Top row is dark smoke, bottom row is the pale smoke of a waking volcano.
+      ctx.globalAlpha = Math.min(1, p * 6, (1 - p) * 2) * (angry ? 1 : 0.7);
+      ctx.drawImage(IMG.smoke, (i % 4) * 128, angry ? 0 : 128, 128, 128,
+        x - p * (50 + k * 90) - size / 2, top - p * 85 - size / 2, size, size);
     }
+    ctx.globalAlpha = 1;
   }
 
   ctx.drawImage(img, x - w / 2, top, w, h);
@@ -123,7 +128,28 @@ function drawVolcano() {
     ctx.globalAlpha = heat;
     ctx.drawImage(hot, x - w / 2, top, w, h);
     ctx.globalAlpha = 1;
-    circle(x, top + 5, 28 + k * 14, `rgba(255,120,30,${0.3 * heat})`);
+    // Soft firelight with no visible edge: it flickers and is wider than it is tall.
+    const flicker = reducedMotion ? 1 : 1 + Math.sin(volcano.shown * 17) * 0.08 + Math.sin(volcano.shown * 29) * 0.05;
+    const r = (46 + k * 18) * flicker;
+    ctx.save();
+    ctx.translate(x, top + 6);
+    ctx.scale(1.3, 0.8);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    glow.addColorStop(0, `rgba(255,190,80,${0.55 * heat})`);
+    glow.addColorStop(0.35, `rgba(255,110,30,${0.25 * heat})`);
+    glow.addColorStop(1, 'rgba(255,60,0,0)');
+    ctx.globalCompositeOperation = 'screen';
+    fillRect(glow, -r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  // Crater flash with every launch. The black background disappears when screened.
+  const frame = Math.floor((t - volcano.flashAt) / 0.12);
+  if (t && !reducedMotion && frame >= 0 && frame < 4 && IMG.flash.naturalWidth) {
+    const size = 130 + k * 55;
+    ctx.globalCompositeOperation = 'screen';
+    ctx.drawImage(IMG.flash, frame * 256, 0, 256, 256, x - size / 2, top + 10 - size, size, size);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   if (t > RUMBLE && !reducedMotion) {
