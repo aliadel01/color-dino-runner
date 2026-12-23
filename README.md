@@ -92,7 +92,7 @@ After 150 points, a dormant volcano can drift into the background. Sometimes it 
 1. It starts to smoke.
 2. After 2 seconds the ground shakes and lava glows. No new cacti or pterodactyls appear from here on.
 3. A Volcano! warning shows, and from second 4 rocks fall ahead of the dinosaur. A growing shadow shows where each one will land.
-4. Landed rocks stay on the road. Jump over them. Some land in pairs.
+4. Landed rocks stay on the road. Jump over them. Some land side by side, and some land stacked, which makes a taller obstacle. The closer the volcano has moved toward the dinosaur, the closer to it the rocks land.
 5. Some rocks fly in low with a fire trail. Duck under them.
 
 An eruption lasts 14 to 18 seconds, depending on its level. The game does not speed up during it, and it never overlaps a sandstorm. Eruptions are at least 30 seconds apart. With reduced motion, the ground does not shake, the smoke stays still and the warning does not blink.

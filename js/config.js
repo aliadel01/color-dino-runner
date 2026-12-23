@@ -33,9 +33,9 @@ const STORM_LEVELS = [
 ];
 // end: event length, every: seconds between rocks, fly and pair: chances, space: smallest gap in seconds
 const VOLCANO_LEVELS = [
-  { end: 14, every: 1.05, fly: 0.25, pair: 0.2,  space: 0.85 },
-  { end: 16, every: 0.92, fly: 0.32, pair: 0.35, space: 0.8 },
-  { end: 18, every: 0.82, fly: 0.4,  pair: 0.45, space: 0.75 },
+  { end: 14, every: 1.05, fly: 0.25, pair: 0.2,  space: 0.85, stack: 0.2 },
+  { end: 16, every: 0.92, fly: 0.32, pair: 0.35, space: 0.8,  stack: 0.3 },
+  { end: 18, every: 0.82, fly: 0.4,  pair: 0.45, space: 0.75, stack: 0.4 },
 ];
 const levelOf = (table, n) => table[Math.min(n, table.length - 1)];
 const levelName = (table, n) => ' Lv ' + (Math.min(n, table.length - 1) + 1);

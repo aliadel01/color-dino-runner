@@ -2,7 +2,8 @@
 const VOLCANO_SCORE = 150;                  // no eruption before this score
 const RUMBLE = 2, ERUPT = 4;                // seconds: tremor, first rocks
 const volcanoLevel = () => levelOf(VOLCANO_LEVELS, volcano.level);
-const ROCK_SIZE = 30;
+const ROCK_SIZE = 30, STACK_HEIGHT = 58;
+const FAR_LEAD = 0.65, NEAR_LEAD = 0.25;   // seconds between landing spot and dino
 
 // time is 0 while the volcano sleeps
 const volcano = { time: 0, wait: 0, nextRock: 0, message: 0, level: 0,
@@ -42,7 +43,7 @@ function updateVolcano(dt) {
     if (!o.rock || o.fly) continue;
     o.age += dt;
     const p = Math.min(1, o.age / o.fall);
-    o.y = -ROCK_SIZE + GROUND * p * p;      // lands with its bottom on the ground
+    o.y = -(o.tall || ROCK_SIZE) + GROUND * p * p;      // lands with its bottom on the ground
   }
 }
 
@@ -83,9 +84,16 @@ function dropRock() {
     return;
   }
   // It lands ahead of the dino, leaving time to react.
-  const land = DINO_X + 84 + v * 0.5;
+  // The closer the volcano gets to the player, the closer the rocks land.
+  const near = Math.max(0, Math.min(1, (width - volcano.x) / (width - DINO_X)));
+  const land = DINO_X + 84 + v * (FAR_LEAD - (FAR_LEAD - NEAR_LEAD) * near);
   const fall = Math.max(0.3, Math.min(0.9, (width - ROCK_SIZE - land) / v));
   const x = spaced(land + v * fall);
+  // Two rocks on top of each other: one tall obstacle to jump over.
+  if (Math.random() < volcanoLevel().stack) {
+    obstacles.push({ ...rock, x, y: -STACK_HEIGHT, fall, tall: STACK_HEIGHT, hit: [[4, 6, 22, 52]] });
+    return;
+  }
   obstacles.push({ ...rock, x, y: -ROCK_SIZE, fall });
   // Sometimes two land side by side.
   if (Math.random() < volcanoLevel().pair) obstacles.push({ ...rock, x: x + ROCK_SIZE - 2, y: -ROCK_SIZE, fall });
@@ -184,6 +192,7 @@ function drawRock(o) {
     ctx.fill();
     circle(cx + 3, o.y + 4, 11, 'rgba(255,170,40,.8)');   // flame trail
   }
+  if (o.tall) drawSprite('rock', o.x, o.y + o.tall - ROCK_SIZE);
   drawSprite('rock', o.x, o.y);
 }
 
