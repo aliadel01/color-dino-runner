@@ -29,7 +29,7 @@ Your first run starts with five short lessons: jumping, ducking, the short hop (
 - **Barrel cactus:** short, can come in groups.
 - **Cactus cluster:** medium height, can come in pairs.
 - **Tall cactus:** comes alone.
-- **Pterodactyls:** appear after 60 points at three heights. Jump over some and duck under others.
+- **Pterodactyls:** appear after 60 points at three heights. Jump over them, duck under some, or stomp them from above.
 
 ## Perfect Dodge
 
@@ -79,7 +79,7 @@ Hitting a pterodactyl from the side or from below still ends the run. A bird sto
 
 ## Ground effects
 
-Small rocks crumble when the dinosaur runs over them, and dust flies when it lands. A fast landing, with duck held, throws more dust and shakes the screen lightly. These effects are only visual and never cause a collision. With reduced motion, there is no shake.
+Small rocks crumble when the dinosaur runs over them, and dust flies when it lands. A fast landing, with duck held, throws more dust and shakes the screen lightly. These effects are only visual and never cause a collision. With reduced motion, there is no shake. For breaking pterodactyls, see Bird Stomp.
 
 ## Sandstorm
 
