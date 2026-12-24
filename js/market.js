@@ -5,6 +5,10 @@ const MARKET_KINDS = {
   jar_s:       { hit: [0.14, 0.1, 0.72, 0.9] },
   jar_m:       { hit: [0.16, 0.08, 0.68, 0.92] },
   jar_l:       { hit: [0.18, 0.06, 0.64, 0.94] },
+  // Cracked jars can be smashed from above (hold duck while landing).
+  cracked_s:   { hit: [0.02, 0.04, 0.96, 0.92], smash: { coins: 1, bounce: -440, shards: 8 } },
+  cracked_m:   { hit: [0.02, 0.04, 0.96, 0.92], smash: { coins: 2, bounce: -480, shards: 10 } },
+  cracked_l:   { hit: [0.02, 0.04, 0.96, 0.92], smash: { coins: 3, bounce: -520, shards: 12 } },
   cage:        { hit: [0.14, 0.2, 0.72, 0.78] },     // the hook on top is harmless
   cart:        { hit: [0.3, 0.1, 0.66, 0.9] },       // the handles are harmless
   clothesline: { hit: [0.04, 0.12, 0.92, 0.82], over: true },  // hangs in the air: duck
@@ -44,6 +48,24 @@ const SEQUENCES = [
     { at: 0.9,  type: 'jar_m' },
     { at: 1.9,  type: 'clothesline' },
     { at: 2.9,  type: 'jar_l' }, { at: 2.9, type: 'arc' },
+  ] },
+  { name: 'smash', steps: [
+    { at: 0,    type: 'cracked_s' },
+    { at: 1.3,  type: 'cracked_m' },
+    { at: 2.6,  type: 'cracked_l' },
+    { at: 3.9,  type: 'clothesline' },
+  ] },
+  { name: 'kiln', steps: [
+    { at: 0,    type: 'jar_s' },
+    { at: 1.0,  type: 'cracked_m' },
+    { at: 2.15, type: 'clothesline' },
+    { at: 3.2,  type: 'cracked_l' }, { at: 3.2, type: 'arc' },
+  ] },
+  { name: 'breakage', steps: [
+    { at: 0,    type: 'cage' },
+    { at: 1.15, type: 'cracked_s' },
+    { at: 2.45, type: 'cracked_l' },
+    { at: 3.6,  type: 'cart' }, { at: 3.6, type: 'arc' },
   ] },
   { name: 'drop', steps: [
     { at: 0.2,  type: 'jar_s' }, { at: 0.2, type: 'cut' },
@@ -235,10 +257,12 @@ function spawnSequence(sequence) {
 }
 
 function marketObstacle(type, centre) {
-  const img = IMG['market_' + type], { hit: [hx, hy, hw, hh], over } = MARKET_KINDS[type];
+  const img = IMG['market_' + type], { hit: [hx, hy, hw, hh], over, smash } = MARKET_KINDS[type];
   const w = img.width / 2 || 40, h = img.height / 2 || 40;
   const y = GROUND - h - (over ? CLOTHES_LIFT : 0);
-  return { market: type, over, x: centre - w / 2, y, w, h, hit: [[w * hx, h * hy, w * hw, h * hh]] };
+  const o = { market: type, over, x: centre - w / 2, y, w, h, hit: [[w * hx, h * hy, w * hw, h * hh]] };
+  if (smash) Object.assign(o, { breakable: true, coins: smash.coins, bounce: smash.bounce, shards: smash.shards });
+  return o;
 }
 
 // Called after the dino moves: bounces it when it falls onto an awning.

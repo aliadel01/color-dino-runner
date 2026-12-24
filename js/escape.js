@@ -20,20 +20,21 @@ function boulder(centre) {
     angle: 0, hit: [[9, 5, 26, 39], [4, 13, 36, 24]] };
 }
 
-// Called by hitSomething() when the dino lands on the stack.
+// Called by hitSomething() when the dino lands on the stack or a market jar.
 function smashJars(jars) {
   obstacles = obstacles.filter(o => o !== jars);
-  loot.coins += 3;
+  const coins = jars.coins || 3, shards = jars.shards || 10;
+  loot.coins += coins;
   saveLoot();
-  if (jars.escape) { escapeRun.got += 3; impact(0.5); }
+  if (jars.escape) { escapeRun.got += coins; impact(0.5); }
   const x = jars.x + jars.w / 2;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < shards; i++) {
     jarShards.push({ frame: i % 6, x: x + Math.random() * 20 - 10, y: jars.y + Math.random() * 40,
       vx: Math.random() * 260 - 130, vy: -80 - Math.random() * 240,
       angle: Math.random() * 6, spin: Math.random() * 14 - 7, life: 0.6 + Math.random() * 0.4 });
   }
-  burst(x, 14, '#d8b98a', 1.4);
-  vy = CRACKED_BOUNCE;
+  burst(x, Math.round(shards * 1.4), '#d8b98a', 1.4);
+  vy = jars.bounce || CRACKED_BOUNCE;
   fx.shake = 0.18;
   beep(160, 50, .2, 'square');
   beep(900, 250, .15, 'sawtooth', .03);

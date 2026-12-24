@@ -13,6 +13,7 @@ const HINTS = [
   ['jump', JUMP + ' to jump over the cactus', cactus, true],
   ['duck', 'Hold ' + DUCK + ' to get under the flyer', () => obstacles.find(o => o.bird && GROUND - o.y >= 74 && near(o)), true],
   ['stomp', 'Dry cactus: jump, then hold ' + DUCK + ' to stomp it', () => obstacles.find(o => o.dry && near(o)), true],
+  ['cracked', 'Cracked jar: jump, then hold ' + DUCK + ' to smash it', () => obstacles.find(o => o.breakable && near(o)), true],
   ['cut', 'In the air, press ' + DUCK + ' to drop and grab low coins', item(i => i.type === 'coin' && i.y === GROUND - 18), true],
   ['relic', 'Golden Relic: jump right up to it', item(i => i.type === 'relic'), true],
   ['storm', 'Sandstorm coming: watch closely', () => storm.time > 0 && storm.time < WARNING && storm, false],

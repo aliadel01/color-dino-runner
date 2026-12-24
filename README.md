@@ -187,13 +187,18 @@ In the Old Market, obstacles come in ready-made sequences with a short rest betw
 | Obstacle | What to do |
 | --- | --- |
 | Clay jars (three sizes) | Jump |
+| Cracked jars (three sizes) | Jump clean over, or hold duck while landing from above to smash one for coins |
 | Bird cage | Jump |
 | Hand cart | Jump |
 | Washing line | Duck |
 | Cloth awning | Jump onto it to bounce (optional) |
-| Cracked jars | Jump, hold duck and stomp them, or jump clean over |
+| Cracked jar stack (Crazy Escape) | Jump, hold duck and stomp them, or jump clean over |
 | Rolling boulder | Jump. It rolls faster than the road |
 | Ground cracks | Jump once the tile falls in and leaves a hole |
+
+### Market cracked jars
+
+Small, medium and large single cracked jars sometimes roll in with the market sequences. Like the stack in the Crazy Escape, they break only when you jump, hold duck and land on top: the jar bursts into clay shards, you get coins and bounce, and the bounce gets higher with the jar size. Small gives 1 coin, medium gives 2 and large gives 3. Hitting one from the side ends the run, and jumping clean over it is always safe. A smash does not count as a Perfect Dodge, keeps your combo and does not count toward the Cactus Breaker achievement. With reduced motion, there is no screen shake. The sprites are `assets/market/cracked_s.png`, `cracked_m.png` and `cracked_l.png`, cut from the Crazy Escape stack art; the shards come from `assets/market/jar_shards.png`.
 
 ### Awning bounce
 
@@ -205,6 +210,9 @@ Jump and fall onto the awning to bounce higher than a normal jump. Five high coi
 | trampoline | small jar, awning and high coins, washing line, medium jar |
 | rush | cage, washing line, cart |
 | potter | small jar, medium jar, washing line, tall jar |
+| smash | small cracked jar, medium cracked jar, large cracked jar, washing line |
+| kiln | small jar, medium cracked jar, washing line, large cracked jar with jump coins |
+| breakage | cage, small cracked jar, large cracked jar, hand cart with jump coins |
 | drop | small jar with cut jump coins, washing line, cage |
 | flyer | cart, pterodactyl, tall jar |
 | laundry | washing line, medium jar, washing line, cart |

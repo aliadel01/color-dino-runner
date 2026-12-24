@@ -35,11 +35,12 @@ function hitSomething() {
         if (!(x < o.x + hx + hw && x + w > o.x + hx && top < o.y + hy + hh && top + h > o.y + hy)) continue;
         touching = true;
         // Judged against the part that was touched: a shoulder or an arm counts like the very top.
-        if (top + h <= o.y + hy + STOMP_SLACK) fromAbove = true;
+        // Cracked jars are short and the dino falls fast, so any falling contact smashes them.
+        if (top + h <= o.y + hy + (o.breakable ? hh : STOMP_SLACK)) fromAbove = true;
       }
     }
     if (!touching) continue;
-    if ((o.dry || o.bird) && ducking && y < 0 && vy > 0 && fromAbove) (o.bird ? killBird : o.cracked ? smashJars : stomp)(o);
+    if ((o.dry || o.bird || o.breakable) && ducking && y < 0 && vy > 0 && fromAbove) (o.bird ? killBird : o.cracked || o.breakable ? smashJars : stomp)(o);
     else return true;
   }
   return false;
