@@ -169,6 +169,7 @@ function draw(showHitboxes) {
   drawEffects();
   drawObstacles();
   drawItems();
+  drawBirdKill();
   drawDust();
   drawPersona();
   drawOstrich();

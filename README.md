@@ -71,6 +71,12 @@ Your collection is saved in the browser as soon as you pick up an item, and it s
 
 After 50 points, some cacti are dry: brown and cracked. Jump, hold duck in the air and come down on top of one to break it. The whole group breaks, one cactus after another, you bounce a little and you get three coins. A group is either all dry or all green. Hitting a dry cactus from the side ends the run, and green cacti cannot be broken. A stomp does not count as a Perfect Dodge and does not reset your combo. No new dry cacti appear during a sandstorm.
 
+## Bird Stomp
+
+Pterodactyls can be stomped at all three heights. Jump, hold duck in the air and come down on top of one. The bird loses a wing, which spins away, its feathers scatter and its body falls to the ground. An impact flash appears, the screen shakes, you bounce and you get three coins.
+
+Hitting a pterodactyl from the side or from below still ends the run. A bird stomp does not count as a Perfect Dodge, does not reset your combo and does not count toward the Cactus Breaker achievement. With reduced motion, the screen does not shake.
+
 ## Ground effects
 
 Small rocks crumble when the dinosaur runs over them, and dust flies when it lands. A fast landing, with duck held, throws more dust and shakes the screen lightly. These effects are only visual and never cause a collision. With reduced motion, there is no shake.

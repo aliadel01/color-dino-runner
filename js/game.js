@@ -25,6 +25,7 @@ function reset() {
   resetVolcano();
   resetOstrich();
   resetEffects();
+  resetBirdKill();
   resetPersona();
   resetTutorial();
 }

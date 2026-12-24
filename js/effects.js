@@ -26,6 +26,7 @@ function landDust(fast) {
 
 function updateEffects(dt, scroll) {
   fx.shake -= dt;
+  updateBirdKill(dt, scroll);
   if ((fx.next -= scroll) <= 0) {
     fx.pebbles.push({ x: width, size: 4 + Math.random() * 5 });
     fx.next = 120 + Math.random() * 320;
