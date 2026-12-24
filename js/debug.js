@@ -54,5 +54,10 @@ addEventListener('keydown', e => {
     awnings = []; resetCrowd();
     Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
     spawnSequence(SEQUENCES.find(s => s.name === 'fissure'));
+  } else if (e.code === 'KeyX') {                      // a crazy mixed sequence at once
+    cleanRun();
+    awnings = []; resetCrowd();
+    Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
+    spawnSequence(SEQUENCES.find(s => s.crazy));
   } else if (e.code === 'Digit8') dodge.bonus += (450 - score() % 1000 + 1000) % 1000;   // jump to night
 });

@@ -214,6 +214,14 @@ Jump and fall onto the awning to bounce higher than a normal jump. Five high coi
 | stampede | cage, horse cart chase, hand cart with jump coins |
 | fissure | ground cracks, medium jar, washing line |
 | sinkhole | small jar, ground cracks, hand cart with jump coins |
+| meltdown | ground cracks, washing line, vendor chase, tall jar with jump coins |
+| tremor | small jar, ground cracks, awning and high coins, horse cart chase |
+| trample | cage, horse cart chase, ground cracks, medium jar with jump coins |
+| overdrive | small jar, vendor chase, ground cracks, horse cart chase, washing line |
+
+### Crazy sequences
+
+Harder combinations that mix ground cracks, both chases, awnings and the normal obstacles. They are kept out of the regular random pool and appear every 4 to 6 normal sequences, never during a sandstorm, and never as the same sequence twice in a row. They have no reward of their own; surviving them is the prize. The code is in `js/market.js`.
 
 ### Vendor chase
 
@@ -243,7 +251,7 @@ A rare, harder sequence that only appears after 3 to 5 normal ones, never during
 
 Breaking jars does not count toward the Cactus Breaker achievement. The new pieces are in `js/escape.js`, and the sequence is in `js/market.js`. For testing, press 0 to play it at once.
 
-Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another, V to play the vendor chase at once, C to play the horse cart chase at once, or G to play the ground collapse sequence at once.
+Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another, V to play the vendor chase at once, C to play the horse cart chase at once, G to play the ground collapse sequence at once, or X to play a crazy mixed sequence at once.
 
 ## Market life
 

@@ -95,6 +95,38 @@ const SEQUENCES = [
   ] },
 ];
 
+// Crazy sequences: harder mixes of everything in the market (cracks, chases, awnings
+// and the normal obstacles). Kept out of the normal random pool; one appears every
+// few normal sequences, never during a sandstorm.
+SEQUENCES.push(
+  { name: 'meltdown', crazy: true, steps: [
+    { at: 0,    type: 'cracks' },
+    { at: 1.2,  type: 'clothesline' },
+    { at: 2.2,  type: 'vendor' },
+    { at: 3.65, type: 'jar_l' }, { at: 3.65, type: 'arc' },
+  ] },
+  { name: 'tremor', crazy: true, steps: [
+    { at: 0,    type: 'jar_s' },
+    { at: 1.1,  type: 'cracks' },
+    { at: 2.85, type: 'awning' }, { at: 2.85, type: 'high' },
+    { at: 4.75, type: 'horse_cart' },
+  ] },
+  { name: 'trample', crazy: true, steps: [
+    { at: 0,    type: 'cage' },
+    { at: 1.8,  type: 'horse_cart' },
+    { at: 3.5,  type: 'cracks' },
+    { at: 5.15, type: 'jar_m' }, { at: 5.15, type: 'arc' },
+  ] },
+  { name: 'overdrive', crazy: true, steps: [
+    { at: 0,    type: 'jar_s' },
+    { at: 1.7,  type: 'vendor' },
+    { at: 3.3,  type: 'cracks' },
+    { at: 5.05, type: 'horse_cart' },
+    { at: 6.8,  type: 'clothesline' },
+  ] },
+);
+const CRAZY_EVERY = [4, 6];    // normal sequences before a crazy one: at least, at most
+
 // The Crazy Escape: a rare, harder sequence. Kept out of the normal random pool.
 // Jump the jar, drop under the bird, stomp the cracked jars, bounce over the boulder, bounce on the awning.
 SEQUENCES.push({ name: 'escape', rare: true, steps: [
@@ -105,15 +137,22 @@ SEQUENCES.push({ name: 'escape', rare: true, steps: [
   { at: 2.95, type: 'awning' }, { at: 2.95, type: 'high' },
 ] });
 const ESCAPE_EVERY = [3, 5];   // normal sequences before an escape: at least, at most
-let sinceEscape = 0;
+let sinceEscape = 0, sinceCrazy = 0;
 
-// Picks the next sequence: never the same one twice, and the escape only now and then.
+// Picks the next sequence: never the same one twice, the escape only now and then,
+// and a crazy mix every few normal sequences (not during a sandstorm).
 function nextSequence() {
   const escape = SEQUENCES.find(s => s.rare);
   const due = !storm.time && sinceEscape >= ESCAPE_EVERY[0] &&
     (sinceEscape >= ESCAPE_EVERY[1] || Math.random() < 0.4);
   if (due) return escape;
-  const others = SEQUENCES.filter(s => !s.rare && s !== lastSequence);
+  const crazyDue = !storm.time && sinceCrazy >= CRAZY_EVERY[0] &&
+    (sinceCrazy >= CRAZY_EVERY[1] || Math.random() < 0.35);
+  if (crazyDue) {
+    const pool = SEQUENCES.filter(s => s.crazy && s !== lastSequence);
+    return pool[Math.random() * pool.length | 0];
+  }
+  const others = SEQUENCES.filter(s => !s.rare && !s.crazy && s !== lastSequence);
   return others[Math.random() * others.length | 0];
 }
 
@@ -132,7 +171,7 @@ function resetMarket() {
   lastSequence = null;
   awnings = [];
   bounced = false; rush = 0; lastHeight = 0;
-  sinceEscape = 0;
+  sinceEscape = 0; sinceCrazy = 0;
   resetEscape();
   resetReward();
   resetVendor();
@@ -143,7 +182,9 @@ function resetMarket() {
 function spawnSequence(sequence) {
   if (!sequence) sequence = nextSequence();
   lastSequence = sequence;
-  sinceEscape = sequence.rare ? 0 : sinceEscape + 1;
+  // Both waits count only normal sequences; either special resets its own.
+  sinceEscape = sequence.rare ? 0 : sequence.crazy ? sinceEscape : sinceEscape + 1;
+  sinceCrazy = sequence.crazy ? 0 : sequence.rare ? sinceCrazy : sinceCrazy + 1;
   const v = speed * Math.max(0.75, Math.min(1, width / 800));
   const stretch = storm.time ? stormLevel().gap : 1;              // more room during a storm
   let end = 0;
