@@ -75,6 +75,10 @@ addEventListener('keydown', e => {
     spawnSequence(SEQUENCES.find(s => s.crazy));
   } else if (e.code === 'KeyB') {                      // Dino A Low Lunge at once
     playStampede('low_lunge');
+  } else if (e.code === 'KeyN') {                      // Dino B High Pounce at once
+    playStampede('high_pounce');
+  } else if (e.code === 'KeyR') {                      // rare Double Predator Chase at once
+    playStampede('double_chase');
   } else if (e.code === 'KeyY') {                      // cycle all desert stampede sequences
     cleanDesertRun();
     spawnStampede(STAMPEDE_SEQUENCES[testStampede++ % STAMPEDE_SEQUENCES.length]);

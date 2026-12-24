@@ -206,6 +206,7 @@ function draw(showHitboxes) {
   drawStampedeWarning();
   drawPerfect();
   drawEscapeBanner();
+  drawApexBanner();
   drawTutorial();
   drawOverlay();
   if (showHitboxes) drawHitboxes();

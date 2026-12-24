@@ -131,9 +131,18 @@ The chili lets the dinosaur breathe fire for 8 seconds. The fire burns cacti and
 
 ## Desert stampede
 
-After 75 points, a stampede can thunder through the desert every 10 to 16 seconds. The road clears first, then a rust-orange predator charges in from behind. While it runs behind you, a `! LOW LUNGE !` warning and a filling bar appear at the top left, with an amber dashed line on the ground. Jump when the bar fills and `JUMP!` flashes: the dinosaur lunges low under you and skids away to the right. Jumping too early or too late, ducking, or not jumping ends the run. The first stampede of a run is always a single Low Lunge; later ones can be `low_lunge` or `lunge_pair` (two lunges in a row).
+After 75 points, a stampede can thunder through the desert every 10 to 16 seconds. The road clears first, then predators charge in from behind. While one approaches, a warning panel and filling bar appear at the top left with a colour-coded track telegraph: amber means danger near the ground, violet means danger in the air.
 
-Stampedes never start during a sandstorm, volcano, mail ostrich visit or while the market gate is coming, and those events never start during a stampede. With reduced motion, the warning does not blink, the cue does not pulse, the predator holds one animation frame and there is no dust burst. The sprites are `assets/desert/dino_a_run.png`, `dino_a_roar.png` and `dino_a_lunge.png`; the code is in `js/stampede.js`. For testing, press B to play a Low Lunge at once or Y to cycle the desert stampede sequences.
+- **Dinosaur A — Low Lunge (amber):** a rust-orange predator charges in from behind with an amber dashed ground line and `! LOW LUNGE !`. Jump when the bar fills and `JUMP!` flashes: it lunges low under you and skids away to the right. Jumping too early or too late, ducking, or not jumping ends the run.
+- **Dinosaur B — High Pounce (violet):** a sleek indigo-violet raptor bounds in behind with a violet overhead arc and `! HIGH POUNCE !`. Duck when the bar fills and `DUCK!` shows. If you are already airborne when the cue arrives, the callout becomes `CUT JUMP!`: press duck in the air to drop, then keep holding duck. Standing, not ducking, or any full jump ends the run.
+
+The first stampede of a run is always a single Low Lunge. Later normal stampedes pick between `low_lunge`, `lunge_pair` (two Low Lunges), `high_pounce` and `one_two` (Low Lunge then High Pounce), never the same sequence twice in a row.
+
+### Rare: Double Predator Chase
+
+After 3 to 5 normal stampedes, the rare `double_chase` can arrive: Dinosaur A, then Dinosaur B right behind it, then Dinosaur A again. Jump on the first A cue, press duck on the B cue just after the first lunge clears (cut jump + hold duck), then release duck and jump on the last A cue. Surviving gives +150 points, an `APEX SURVIVOR!` banner and a short zoom/shake.
+
+Stampedes never start during a sandstorm, volcano, mail ostrich visit or while the market gate is coming, and those events never start during a stampede. With reduced motion, the warning does not blink, the cue does not pulse, the banner does not pop, there is no zoom or shake, predators hold one animation frame and there is no dust burst. The sprites are `assets/desert/dino_a_run.png`, `dino_a_roar.png`, `dino_a_lunge.png` and `dino_b_run.png`, `dino_b_crouch.png`, `dino_b_pounce.png`; the code is in `js/stampede.js`. For testing, press B to play a Low Lunge, N to play a High Pounce, R to play the Double Predator Chase, or Y to cycle the desert stampede sequences.
 
 ## Achievements
 
