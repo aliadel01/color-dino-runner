@@ -207,6 +207,12 @@ Jump and fall onto the awning to bounce higher than a normal jump. Five high coi
 | drop | small jar with cut jump coins, washing line, cage |
 | flyer | cart, pterodactyl, tall jar |
 | laundry | washing line, medium jar, washing line, cart |
+| chase | small jar, vendor chase, washing line, medium jar |
+| pursuit | cage, vendor chase, hand cart |
+
+### Vendor chase
+
+The market vendor pushes his cart from behind the dino, faster than the road. A `! VENDOR BEHIND !` warning and a filling bar appear at the top left while he catches up. Jump when the bar fills and `JUMP!` flashes: the cart bursts in from the left and passes under you. Jumping too early or too late ends the run. With reduced motion, the warning does not blink and the cue does not pulse. The vendor and cart are drawn from `assets/market/vendor.png` and `assets/market/cart.png`; the code is in `js/vendor.js`.
 
 ### The Crazy Escape
 
@@ -224,7 +230,7 @@ A rare, harder sequence that only appears after 3 to 5 normal ones, never during
 
 Breaking jars does not count toward the Cactus Breaker achievement. The new pieces are in `js/escape.js`, and the sequence is in `js/market.js`. For testing, press 0 to play it at once.
 
-Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another.
+Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another, or V to play the vendor chase at once.
 
 ## Market life
 

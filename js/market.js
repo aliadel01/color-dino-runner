@@ -14,7 +14,8 @@ const SEQUENCE_REST = 1.2;   // seconds of empty road between two sequences
 
 // at = seconds of travel after the sequence starts, so it stays fair at any speed.
 // type: a market obstacle, 'bird' (low flyer), 'awning', 'arc' (coins over a jump),
-// 'cut' (cut jump coins), 'high' (coins that only an awning bounce can reach)
+// 'cut' (cut jump coins), 'high' (coins that only an awning bounce can reach),
+// 'vendor' (the vendor chasing from behind, see vendor.js)
 // or 'chickens' (scenery only, see crowd.js).
 // After an awning, leave 1.6 seconds before the next obstacle so the dino can land.
 // Keep at least 0.85 seconds between two obstacles.
@@ -59,6 +60,17 @@ const SEQUENCES = [
     { at: 1.9,  type: 'clothesline' },
     { at: 2.95, type: 'cart' },
   ] },
+  { name: 'chase', steps: [
+    { at: 0,    type: 'jar_s' },
+    { at: 1.7,  type: 'vendor' },
+    { at: 3.0,  type: 'clothesline' },
+    { at: 3.95, type: 'jar_m' },
+  ] },
+  { name: 'pursuit', steps: [
+    { at: 0,    type: 'cage' },
+    { at: 1.8,  type: 'vendor' },
+    { at: 3.1,  type: 'cart' },
+  ] },
 ];
 
 // The Crazy Escape: a rare, harder sequence. Kept out of the normal random pool.
@@ -101,6 +113,7 @@ function resetMarket() {
   sinceEscape = 0;
   resetEscape();
   resetReward();
+  resetVendor();
 }
 
 // Places a whole sequence past the right edge. Called from spawn().
@@ -135,6 +148,8 @@ function spawnSequence(sequence) {
       addChickens(width + v * t * CROWD_DEPTH);   // they move with the houses
     } else if (type === 'bird') {
       obstacles.push({ bird: true, x: x - BIRD.w / 2, y: GROUND - 74, w: BIRD.w, hit: BIRD.hit });
+    } else if (type === 'vendor') {
+      sendVendor(x);
     } else if (type === 'cracked') {
       obstacles.push(crackedJars(x));
     } else if (type === 'boulder') {

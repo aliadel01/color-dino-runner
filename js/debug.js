@@ -14,7 +14,7 @@ function cleanRun() {
   resetStorm(); resetVolcano(); resetOstrich();
   storm.wait = volcano.wait = ostrich.wait = 1e9;   // no random events while testing
   obstacles = []; items = []; nextSpawn = 800;
-  resetReward();
+  resetReward(); resetVendor();
 }
 
 addEventListener('keydown', e => {
@@ -39,5 +39,10 @@ addEventListener('keydown', e => {
     awnings = []; resetCrowd();
     Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
     spawnSequence(SEQUENCES.find(s => s.rare));
+  } else if (e.code === 'KeyV') {                      // the vendor chase at once
+    cleanRun();
+    awnings = []; resetCrowd();
+    Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
+    spawnSequence(SEQUENCES.find(s => s.name === 'chase'));
   } else if (e.code === 'Digit8') dodge.bonus += (450 - score() % 1000 + 1000) % 1000;   // jump to night
 });

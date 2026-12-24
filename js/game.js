@@ -149,9 +149,10 @@ function step(dt) {
   updateObstacles(scroll);
   updateMarket();
   updateEscape(dt, scroll);
+  updateChasers(dt);
   updateOstrich(dt, scroll);
   updateStomp(dt);
-  if (hitSomething()) gameOver();
+  if (hitSomething() || hitVendor()) gameOver();
   else {
     updateDodge(dt);
     if (!TEST_RUN) achieve('runner', score());
