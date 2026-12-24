@@ -30,6 +30,7 @@ function reset() {
   resetTutorial();
   resetWorld();
   resetMarket();
+  resetStampede();
   resetCrowd();
 }
 
@@ -56,6 +57,7 @@ function togglePause() {
 }
 
 function spawn() {
+  if (stampedeBusy()) return;
   if (volcanoBusy() || ostrichBusy() || worldClearing()) return;
   if (spawnReward()) return;
   if (inMarket()) return spawnSequence();
@@ -151,9 +153,10 @@ function step(dt) {
   updateEscape(dt, scroll);
   updateCollapse(dt, scroll);
   updateChasers(dt);
+  updateStampede(dt, scroll);
   updateOstrich(dt, scroll);
   updateStomp(dt);
-  if (hitSomething() || hitVendor()) gameOver();
+  if (hitSomething() || hitVendor() || hitStampede()) gameOver();
   else {
     updateDodge(dt);
     if (!TEST_RUN) achieve('runner', score());

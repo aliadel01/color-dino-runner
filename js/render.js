@@ -147,6 +147,10 @@ function drawHitboxes() {
     for (const [x, y, w, h] of o.hit) ctx.strokeRect(o.x + x, o.y + y, w, h);
   }
   for (const c of chasers) ctx.strokeRect(...chaserBox(c));
+  for (const a of attackers) {
+    const box = stampedeBox(a);
+    if (box) ctx.strokeRect(...box);
+  }
 }
 
 function shakeScreen() {
@@ -180,9 +184,11 @@ function draw(showHitboxes) {
   drawGate();
   drawAwnings();
   drawEffects();
+  drawStampedeTelegraphs();
   drawObstacles();
   drawCollapseDebris();
   drawVendors();
+  drawStampede();
   drawItems();
   drawBirdKill();
   drawJarShards();
@@ -197,6 +203,7 @@ function draw(showHitboxes) {
   drawWorldMessage();
   drawLootHud();
   drawVendorWarning();
+  drawStampedeWarning();
   drawPerfect();
   drawEscapeBanner();
   drawTutorial();

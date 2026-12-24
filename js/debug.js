@@ -14,7 +14,21 @@ function cleanRun() {
   resetStorm(); resetVolcano(); resetOstrich();
   storm.wait = volcano.wait = ostrich.wait = 1e9;   // no random events while testing
   obstacles = []; items = []; nextSpawn = 800;
-  resetReward(); resetVendor(); resetCollapse();
+  resetReward(); resetVendor(); resetCollapse(); resetStampede();
+}
+
+// Start a clean desert run with no random events, for testing the stampede.
+function cleanDesertRun() {
+  cleanRun();
+  Object.assign(world, { phase: 'desert', mix: 0, gateX: 0, message: 0 });
+  resetStampede();
+  stampede.wait = 1e9;
+}
+
+let testStampede = 0;
+function playStampede(name) {
+  cleanDesertRun();
+  spawnStampede(STAMPEDE_SEQUENCES.find(s => s.name === name));
 }
 
 addEventListener('keydown', e => {
@@ -59,5 +73,10 @@ addEventListener('keydown', e => {
     awnings = []; resetCrowd();
     Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
     spawnSequence(SEQUENCES.find(s => s.crazy));
+  } else if (e.code === 'KeyB') {                      // Dino A Low Lunge at once
+    playStampede('low_lunge');
+  } else if (e.code === 'KeyY') {                      // cycle all desert stampede sequences
+    cleanDesertRun();
+    spawnStampede(STAMPEDE_SEQUENCES[testStampede++ % STAMPEDE_SEQUENCES.length]);
   } else if (e.code === 'Digit8') dodge.bonus += (450 - score() % 1000 + 1000) % 1000;   // jump to night
 });

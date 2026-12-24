@@ -29,7 +29,7 @@ const worldBlocksVolcano = () => world.phase !== 'desert' || score() >= MARKET_S
 
 function updateWorld() {
   // Wait for running events to end, then for the road to empty.
-  if (world.phase === 'desert' && score() >= MARKET_SCORE && !storm.time && !volcano.shown && !ostrich.phase) {
+  if (world.phase === 'desert' && score() >= MARKET_SCORE && !storm.time && !volcano.shown && !ostrich.phase && !stampedeBusy()) {
     world.phase = 'clear';
   } else if (world.phase === 'clear' && !obstacles.length && !items.length) {
     world.phase = 'gate';

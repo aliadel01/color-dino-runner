@@ -69,7 +69,7 @@ function updateOstrich(dt, scroll) {
   }
 
   if (!o.phase) {
-    if (score() >= OSTRICH_SCORE && o.fire <= 0 && !storm.time && !storm.reward && !volcano.shown && !worldSwitching() && (o.wait -= dt) <= 0) go('clear');
+    if (score() >= OSTRICH_SCORE && o.fire <= 0 && !storm.time && !storm.reward && !volcano.shown && !worldSwitching() && !stampedeBusy() && (o.wait -= dt) <= 0) go('clear');
     return;
   }
   o.t += dt;

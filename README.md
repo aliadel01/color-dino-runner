@@ -129,6 +129,12 @@ If you miss, the ostrich shakes its head and leaves.
 
 The chili lets the dinosaur breathe fire for 8 seconds. The fire burns cacti and pterodactyls, but not volcanic rocks. The dinosaur glows red and blinks when the time is almost over. The ostrich never arrives during a sandstorm or a volcano.
 
+## Desert stampede
+
+After 75 points, a stampede can thunder through the desert every 10 to 16 seconds. The road clears first, then a rust-orange predator charges in from behind. While it runs behind you, a `! LOW LUNGE !` warning and a filling bar appear at the top left, with an amber dashed line on the ground. Jump when the bar fills and `JUMP!` flashes: the dinosaur lunges low under you and skids away to the right. Jumping too early or too late, ducking, or not jumping ends the run. The first stampede of a run is always a single Low Lunge; later ones can be `low_lunge` or `lunge_pair` (two lunges in a row).
+
+Stampedes never start during a sandstorm, volcano, mail ostrich visit or while the market gate is coming, and those events never start during a stampede. With reduced motion, the warning does not blink, the cue does not pulse, the predator holds one animation frame and there is no dust burst. The sprites are `assets/desert/dino_a_run.png`, `dino_a_roar.png` and `dino_a_lunge.png`; the code is in `js/stampede.js`. For testing, press B to play a Low Lunge at once or Y to cycle the desert stampede sequences.
+
 ## Achievements
 
 Press A or the Awards button to open the achievements page. Opening it during a run pauses the game. There are six achievements with three medal levels each.
