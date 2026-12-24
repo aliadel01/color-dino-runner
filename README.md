@@ -193,6 +193,7 @@ In the Old Market, obstacles come in ready-made sequences with a short rest betw
 | Cloth awning | Jump onto it to bounce (optional) |
 | Cracked jars | Jump, hold duck and stomp them, or jump clean over |
 | Rolling boulder | Jump. It rolls faster than the road |
+| Ground cracks | Jump once the tile falls in and leaves a hole |
 
 ### Awning bounce
 
@@ -211,6 +212,8 @@ Jump and fall onto the awning to bounce higher than a normal jump. Five high coi
 | pursuit | cage, vendor chase, hand cart |
 | gallop | small jar, horse cart chase, washing line, medium jar with jump coins |
 | stampede | cage, horse cart chase, hand cart with jump coins |
+| fissure | ground cracks, medium jar, washing line |
+| sinkhole | small jar, ground cracks, hand cart with jump coins |
 
 ### Vendor chase
 
@@ -219,6 +222,10 @@ The market vendor pushes his cart from behind the dino, faster than the road. A 
 ### Horse cart chase
 
 Further into the market, a horse-drawn cart gallops after the dino. It is bigger, wider and faster than the vendor's hand cart, so the `! HORSE CART BEHIND !` warning starts earlier and the filling bar runs down as it catches up. Jump when the bar fills and `JUMP!` flashes: the horse and cart burst in from the left and pass under you. Jumping too early or too late ends the run. With reduced motion, the warning does not blink, the cue does not pulse and the gallop frames stay on one pose. The four-frame strip is `assets/market/horse_cart.png`; it reuses the chaser system in `js/vendor.js`.
+
+### Ground collapse
+
+A road tile scrolled into view starts to crack, with a short sound and warning frames. After a few moments it breaks apart and drops into the ground, leaving a hole that scrolls toward the dino. Jump over the hole; running into it or jumping too late ends the run. Stone chunks and broken planks tumble into the pit with dust. With reduced motion there is no screen shake or spin, fewer pieces fly and the crack frame stays still. The sprites are `assets/market/ground_cracks.png`, `assets/market/ground_hole.png` and `assets/market/debris.png`; the code is in `js/collapse.js`.
 
 ### The Crazy Escape
 
@@ -236,7 +243,7 @@ A rare, harder sequence that only appears after 3 to 5 normal ones, never during
 
 Breaking jars does not count toward the Cactus Breaker achievement. The new pieces are in `js/escape.js`, and the sequence is in `js/market.js`. For testing, press 0 to play it at once.
 
-Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another, V to play the vendor chase at once, or C to play the horse cart chase at once.
+Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another, V to play the vendor chase at once, C to play the horse cart chase at once, or G to play the ground collapse sequence at once.
 
 ## Market life
 

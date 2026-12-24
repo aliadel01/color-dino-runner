@@ -15,7 +15,8 @@ const SEQUENCE_REST = 1.2;   // seconds of empty road between two sequences
 // at = seconds of travel after the sequence starts, so it stays fair at any speed.
 // type: a market obstacle, 'bird' (low flyer), 'awning', 'arc' (coins over a jump),
 // 'cut' (cut jump coins), 'high' (coins that only an awning bounce can reach),
-// 'vendor' or 'horse_cart' (chasers from behind, see vendor.js)
+// 'vendor' or 'horse_cart' (chasers from behind, see vendor.js),
+// 'cracks' (a road tile that cracks and opens a hole, see collapse.js)
 // or 'chickens' (scenery only, see crowd.js).
 // After an awning, leave 1.6 seconds before the next obstacle so the dino can land.
 // Keep at least 0.85 seconds between two obstacles.
@@ -82,6 +83,16 @@ const SEQUENCES = [
     { at: 1.85, type: 'horse_cart' },
     { at: 3.55, type: 'cart' }, { at: 3.55, type: 'arc' },
   ] },
+  { name: 'fissure', steps: [
+    { at: 0,    type: 'cracks' },
+    { at: 2.1,  type: 'jar_m' },
+    { at: 3.05, type: 'clothesline' },
+  ] },
+  { name: 'sinkhole', steps: [
+    { at: 0,    type: 'jar_s' },
+    { at: 0.95, type: 'cracks' },
+    { at: 2.9,  type: 'cart' }, { at: 2.9, type: 'arc' },
+  ] },
 ];
 
 // The Crazy Escape: a rare, harder sequence. Kept out of the normal random pool.
@@ -125,6 +136,7 @@ function resetMarket() {
   resetEscape();
   resetReward();
   resetVendor();
+  resetCollapse();
 }
 
 // Places a whole sequence past the right edge. Called from spawn().
@@ -163,6 +175,8 @@ function spawnSequence(sequence) {
       sendVendor(x);
     } else if (type === 'horse_cart') {
       sendHorseCart(x);
+    } else if (type === 'cracks') {
+      collapseTile(x);
     } else if (type === 'cracked') {
       obstacles.push(crackedJars(x));
     } else if (type === 'boulder') {

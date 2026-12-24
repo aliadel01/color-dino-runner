@@ -149,6 +149,7 @@ function step(dt) {
   updateObstacles(scroll);
   updateMarket();
   updateEscape(dt, scroll);
+  updateCollapse(dt, scroll);
   updateChasers(dt);
   updateOstrich(dt, scroll);
   updateStomp(dt);
