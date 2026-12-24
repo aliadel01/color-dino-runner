@@ -18,6 +18,9 @@ const HINTS = [
   ['relic', 'Golden Relic: jump right up to it', item(i => i.type === 'relic'), true],
   ['storm', 'Sandstorm coming: watch closely', () => storm.time > 0 && storm.time < WARNING && storm, false],
   ['perfect', 'Jump late, just in time, for a PERFECT! bonus', () => score() > 40 && cactus(), false],
+  ['lunge', 'Low Lunge: jump on the JUMP! cue over the amber ground line', () => attackers.find(a => a.kind === 'dino_a'), true],
+  ['pounce', 'High Pounce: duck on the DUCK! cue, or CUT JUMP! while airborne', () => attackers.find(a => a.kind === 'dino_b'), true],
+  ['scorpion', 'Scorpion tail strike: jump for the low tail, duck (cut jump) for the high tail', () => attackers.find(a => a.kind === 'scorpion'), true],
 ];
 
 const seenHints = loadHints();
@@ -33,8 +36,10 @@ function updateHints(dt) {
   if (hint) {
     hint.age += dt;
     const t = hint.target;
-    const done = t === storm ? storm.time === 0 || hint.age > 3
-      : t.x < DINO_X || !(obstacles.includes(t) || items.includes(t));
+    let done;
+    if (t === storm) done = t.time === 0 || hint.age > 3;
+    else if (t && attackers && attackers.includes(t)) done = false;   // attacker hint stays until the attacker is gone
+    else done = t.x < DINO_X || !(obstacles.includes(t) || items.includes(t));
     if (done) {
       seenHints[hint.name] = 1;    // remembered only once you get past it
       try { localStorage.setItem(HINTS_KEY, JSON.stringify(seenHints)); } catch (e) {}

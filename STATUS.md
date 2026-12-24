@@ -5,7 +5,9 @@ _Last updated: 2026-12-24. Read this first; only open files relevant to the next
 > Verification note: Stage 10 was checked on 2026-12-24 against commit `3ffbeb4` (Sand Worm: both beats survive on cue at widths 916/1200 and speeds 420/760, no-input / duck / jump-first-only / early-jump-on-either-beat die, sandtrap and quicksand autopilot complete at widths 916/1200/420 and speeds 420/760; hitboxes lunge 128×42 top 42 px and pillar 46×82; HUD `! SAND WORM !` → `! BURST AHEAD !` with `JUMP!` at both cues; debug W plays sandtrap and Y cycles all 7 sequences; 700-pick selection sim first = low_lunge, rare every 4–6 stampedes, no repeats; reduced motion clean with no shake; no JS exceptions).
 >
 > Stage 9 was checked on 2026-12-24 against commit `c482b2c` (High Pounce: duck survives, standing/no-input/full-jump die, cut-jump survives pre-jump timings; Double Chase autopilot survives at widths 916/1200 and speeds 420/760, earns exactly +150 once with banner; 600-pick selection sim first = low_lunge, rare every 4–6 stampedes, no repeats; debug N/R and Y cycles all 5; reduced motion clean; no JS exceptions).
-
+>
+> Stage 11 was checked on 2026-12-24 (uncommitted) (Scorpion: tail path 50/50 via stampede.forcePath, low tail hitbox top 44 px with JUMP on cue and stand/duck overlap during the sweep, high tail hitbox spans 42..145 px with DUCK/CUT JUMP and stand/low-jump overlap, sequences `sting`, `twinsting`, debug `U`, hints for lunge/pounce/scorpion, skitter off after the sweep, no JS exceptions).
+>
 ## Where things are
 
 - **Real project (edit here):** `C:\Users\mega store\Desktop\Projects\color-dino-runner`
@@ -22,9 +24,9 @@ _Last updated: 2026-12-24. Read this first; only open files relevant to the next
 - Debug keys live in `js/debug.js` (separate script tag) → **remove its `<script>` before release**.
 - Known harmless console error: `favicon.ico` 404.
 
-## Current status: Stages 1–10 DONE; Stage 11 planned (desert only, not started)
+## Current status: Stages 1–11 DONE (desert only)
 
-> Next up: **Desert Land — Scorpion (Stage 11)**. Full design, constants, fairness rules, tests and **all art prompts** are in `docs/desert-stampede.md`; summary table below under "Next: Desert Land".
+> All stages 8-11 are done (desert stampede: Dino A, Dino B, Sand Worm, Scorpion).
 
 | Stage | Feature | Key files | Constants | Commit |
 | --- | --- | --- | --- | --- |
@@ -38,6 +40,7 @@ _Last updated: 2026-12-24. Read this first; only open files relevant to the next
 | 8 | Dinosaur A — Low Lunge (rear chase, `! LOW LUNGE !` + amber ground lane, `JUMP!` cue) + desert stampede framework | `assets/desert/dino_a_run.png`, `dino_a_roar.png`, `dino_a_lunge.png`, `js/stampede.js`, `js/game.js`, `js/world.js`, `js/storm.js`, `js/volcano.js`, `js/ostrich.js`, `js/render.js`, `js/assets.js`, `js/debug.js`, `index.html`, `README.md` | `STAMPEDE_SCORE=75`, `STAMPEDE_WAIT=[10,16]`, `DOUBLE_EVERY=[3,5]`, `DINO_A_*` in `js/stampede.js` | `782e3ab` |
 | 9 | Dinosaur B — High Pounce (`DUCK!` / `CUT JUMP!` dynamic cue, violet arc, `high_pounce`, `one_two`) + rare **Double Predator Chase** (`double_chase`, `APEX SURVIVOR!` +150) | `assets/desert/dino_b_run.png`, `dino_b_crouch.png`, `dino_b_pounce.png`, `js/stampede.js`, `js/assets.js`, `js/debug.js`, `js/render.js`, `README.md` | `DINO_B_*`, `APEX_BONUS=150`, `APEX_BANNER=2.2` in `js/stampede.js`; `APEX_*` banner in `js/stampede.js` | `c482b2c` |
 | 10 | Sand Worm — Ground Burst (rear lunge + world-scrolled mound → closing ring → pillar eruption, `JUMP!` twice) | `assets/desert/worm_lunge.png`, `worm_burst.png`, `sand_mound.png`, `js/stampede.js`, `js/assets.js`, `js/debug.js`, `README.md` | `WORM_*` in `js/stampede.js`; pillar hit max 46×82; `WORM_SECOND=1.75`, `WORM_BURST_LEAD=0.30` | `3ffbeb4` |
+| 11 | Scorpion — Tail Strike (enters from ahead, holds, tail path 50/50: low = JUMP, high = DUCK / CUT JUMP) + hints — **DONE** | `assets/desert/scorpion_scuttle.png`, `scorpion_low.png`, `scorpion_high.png`, `js/stampede.js`, `js/assets.js`, `js/debug.js`, `js/hints.js`, `README.md` | `SC_*` in `js/stampede.js`; sequences `sting`, `twinsting`; debug `U` | pending |
 
 ### Stage 1–2 quick facts
 
@@ -120,6 +123,16 @@ _Last updated: 2026-12-24. Read this first; only open files relevant to the next
 - Fairness tested at widths 916/1200 (+420 narrow autopilot) and speeds 420/760: jump on cue at beat 1 and beat 2 survives; no-input, holding duck, jumping only beat 1, late jump, and 0.35 s early jump on either beat die. Mound visible before cue 2: 1.59 s (916/420), 1.17 s (1200/760), 0.72 s (420/420). `sandtrap` and `quicksand` autopilot complete end-to-end; reduced-motion reload draws every frame with max shake 0 and no JS exceptions.
 - Debug: `W` plays `sandtrap`; `Y` cycles all 7; `B`/`N`/`R` unchanged. Hitbox overlay picks up worm lunge/pillar automatically through `stampedeBox()`.
 
+### Stage 11 quick facts (Scorpion Tail Strike)
+
+- Art cropped into transparent exact strips: `scorpion_scuttle.png` 1600A-240 (4 frames, 400A-240 cells), `scorpion_low.png` 1200A-240 (3), `scorpion_high.png` 1200A-240 (3); keys `desert_scorpion_scuttle`, `desert_scorpion_low`, `desert_scorpion_high` in `js/assets.js`; all drawn at half size (200A-120) from `GROUND - SC_H + 4`.
+- `STAMPEDE_SEQUENCES` now 9 entries (8 normal + 1 rare); `sting` (scorpion@2.50), `twinsting` (scorpion@2.50, scorpion@5.20).
+- Scorpion constants: `SC_W=200`, `SC_H=120`, `SC_FRAMES={scuttle:4,low:3,high:3}`, `SC_HOLD_X=DINO_X+200`, `SC_WARN=1.00`, `SC_LEAD=0.32`, `SC_SWEEP=0.22`, `SC_CLEAR=0.11`; low hitbox top 44 px above ground (`SC_LOW_HIT`), high hitbox spans heights 42..145 above ground (`SC_HIGH_HIT`).
+- Attacker kind `scorpion`: enters from the right at road speed, holds at `SC_HOLD_X`, rolls the tail path 50/50 (`stampede.forcePath` override), warns at `SC_WARN` with a skitter/stinger tell, cues at `SC_LEAD`, then sweeps its tail hitbox from `SC_HOLD_X+10` to `DINO_X-80` in `SC_SWEEP` seconds centred on the hit instant; afterwards it skitters off right at road speed + 220 px/s.
+- HUD/telegraphs: both tails show the `! SCORPION TAIL STRIKE !` label (amber/violet panel by path); low tail cues `JUMP!`, high tail cues `DUCK!` / `CUT JUMP!` while airborne; low tail uses the amber ground line, high tail uses the violet overhead arc.
+- Fairness (initial values, tune with the hitbox overlay and autopilot): low tail - jump survives, stand/duck die; high tail - duck survives, cut-jump + hold duck survives, any jump/standing dies.
+- Hints for `lunge` and `pounce` (and the scorpion) added to `js/hints.js` with finders on `attackers`, slow=true.
+
 | Key | Action |
 | --- | --- |
 | `0` | Play Crazy Escape immediately |
@@ -132,7 +145,8 @@ _Last updated: 2026-12-24. Read this first; only open files relevant to the next
 | `N` | Play `high_pounce` sequence immediately (Dino B High Pounce) |
 | `W` | Play `sandtrap` sequence immediately (Sand Worm Ground Burst) |
 | `R` | Play `double_chase` sequence immediately (rare Double Predator Chase) |
-| `Y` | Cycle all desert stampede sequences (currently 7) |
+| `U` | Play `sting` sequence immediately (Scorpion Tail Strike) |
+| `Y` | Cycle all desert stampede sequences (currently 9) |
 | `8` | Jump to night |
 | `1` | Sandstorm |
 | `2` | Volcano (desert only) |
@@ -149,7 +163,7 @@ _Last updated: 2026-12-24. Read this first; only open files relevant to the next
 - `js/escape.js` — cracked jar stack + market cracked jars (`smashJars`), rolling boulder, shards. `js/reward.js` — `escapeRun`, `finishEscape`, `applyImpact`, banner.
 - `js/collapse.js` — cracking road tiles (`collapseTile`), hole transition (`breakGround`), falling debris (`collapseDebris`), `resetCollapse`, `updateCollapse`, `drawCollapse`, `drawCollapseDebris`. Uses assets `ground_cracks.png` (3 frames), `ground_hole.png`, `debris.png` (6 frames).
 - `js/vendor.js` — typed chasers (vendor + `horse_cart`), `CHASER_KINDS`, warning UI, `chaserBox`, `resetVendor`, `sendVendor`, `sendHorseCart`, `updateChasers`, `hitVendor`, `drawVendors`, `drawVendorWarning`.
-- `js/stampede.js` — desert-only stampede framework + Dino A Low Lunge + Dino B High Pounce + Sand Worm Ground Burst: `STAMPEDE_SEQUENCES` (`low_lunge`, `lunge_pair`, `high_pounce`, `one_two`, rare `double_chase`, `sandtrap`, `quicksand`), `stampede` state (incl. `apex` banner/paid), `attackers`, selection (`DOUBLE_EVERY`), amber ground lane + violet overhead arc + worm closing ring telegraphs, Dino A run/roar/lunge, Dino B run/crouch/coil/pounce, Sand Worm lunge/mound/pillar, `stampedeBox`, `hitStampede`, `finishApex`, `drawStampedeTelegraphs`, `drawStampede`, `drawStampedeWarning`, `drawApexBanner`.
+- `js/stampede.js` — desert-only stampede framework + Dino A Low Lunge + Dino B High Pounce + Sand Worm Ground Burst + Scorpion Tail Strike: `STAMPEDE_SEQUENCES` (`low_lunge`, `lunge_pair`, `high_pounce`, `one_two`, rare `double_chase`, `sandtrap`, `quicksand`, `sting`, `twinsting`), `stampede` state (incl. `apex` banner/paid), `attackers`, selection (`DOUBLE_EVERY`), amber ground lane + violet overhead arc + worm closing ring telegraphs, Dino A run/roar/lunge, Dino B run/crouch/coil/pounce, Sand Worm lunge/mound/pillar, Scorpion tail sweep, `stampedeBox`, `hitStampede`, `finishApex`, `drawStampedeTelegraphs`, `drawStampede`, `drawStampedeWarning`, `drawApexBanner`.
 - `js/crowd.js` — background market scenery only (chickens, vendor, townspeople); also defines `updateVendor`.
 - `js/render.js` — drawing only; `drawHitboxes()`; respects `reducedMotion`.
 - `js/assets.js` — `IMAGE_FILES` map (`market_*` → `assets/market/*`, `desert_*` → `assets/desert/*`). Add new images here + load before use.
@@ -157,15 +171,15 @@ _Last updated: 2026-12-24. Read this first; only open files relevant to the next
 - `README.md` — player-facing feature docs (update each stage). `index.html` — script order.
 - `docs/desert-stampede.md` — plan + art prompts for Stages 8–11 (desert stampede, sand worm, scorpion, rare Double Predator Chase).
 
-## Next: Desert Land — Scorpion (Stage 11) — PLANNED, not started
+## Desert Land — Stages 8-11 — DONE
 
-Full design, constants, timing rules, tests and **all art prompts**: `docs/desert-stampede.md`. Everything here is **desert only** (`world.phase === 'desert'`, before the market) and never runs in the Old Market. Stage 8 done `782e3ab`, Stage 9 `c482b2c`, Stage 10 `3ffbeb4`.
+Full design, constants, timing rules, tests and **all art prompts**: `docs/desert-stampede.md`. Everything here is **desert only** (`world.phase === 'desert'`, before the market) and never runs in the Old Market. Stage 8 done `782e3ab`, Stage 9 `c482b2c`, Stage 10 `3ffbeb4`, Stage 11 done (scorpion tail sweep).
 
 | Stage | Feature | New assets (`assets/desert/`) | Key additions |
 | --- | --- | --- | --- |
 | 9 | Dinosaur B — High Pounce (`DUCK!` / `CUT JUMP!` in-air cue) + rare **Double Predator Chase** (A → B → A, cut jump, `APEX SURVIVOR!` +150) — **DONE** | `dino_b_run.png`, `dino_b_crouch.png`, `dino_b_pounce.png` | sequences `high_pounce`, `one_two`, rare `double_chase`; `DOUBLE_EVERY=[3,5]`; `APEX_BONUS=150`; debug `N`, `R` |
 | 10 | Sand Worm — Ground Burst (rumble → rear lunge → dive → mound + closing ring ahead → pillar eruption) — **DONE** | `worm_lunge.png`, `worm_burst.png`, `sand_mound.png` | sequences `sandtrap`, `quicksand`; `WORM_*`; pillar hit max 46×82; debug `W` |
-| 11 | Scorpion — Tail Strike (enters from ahead, holds, tail path 50/50: low = JUMP / high = DUCK · CUT JUMP) + hints, README, polish | `scorpion_scuttle.png`, `scorpion_low.png`, `scorpion_high.png` | sequences `sting`, `twinsting`; `SC_*`; debug `U` |
+| 11 | Scorpion — Tail Strike (enters from ahead, holds, tail path 50/50: low = JUMP / high = DUCK · CUT JUMP) + hints, README, polish — **DONE** | `scorpion_scuttle.png`, `scorpion_low.png`, `scorpion_high.png` | sequences `sting`, `twinsting`; `SC_*`; debug `U` |
 
 ### Desert stampede quick facts (for whoever implements)
 
@@ -174,9 +188,9 @@ Full design, constants, timing rules, tests and **all art prompts**: `docs/deser
 - **Colour code:** amber = low danger → JUMP; violet = high danger → DUCK (CUT JUMP + DUCK if airborne). Every attack: rumble/growl → tell → HUD fill (`x8,y44,212×52`) → cue callout `(DINO_X+150,154)` → pass.
 - **Hitbox rules:** low attacks top ≤ 44 px above ground; high attacks span ≈ 42..145 px above ground (duck top = 36, jump apex lowest point = 123.8 → jumping never dodges a high attack); worm pillar at most 46 wide × 82 high. Jump clearance window 0.07–0.58 s after jumping; cut jump from apex takes 0.207 s.
 - **Rare (Stage 9):** `double_chase` steps `dino_a@1.70, dino_b@2.26, dino_a@3.25` (initial values). Survive → `finishApex()`: `dodge.bonus += APEX_BONUS (150)`, `APEX SURVIVOR!` banner (`APEX_BANNER=2.2`), `impact(1)` zoom/shake, 4-note fanfare.
-- **Sequences:** 7 of 9 implemented (`low_lunge`, `lunge_pair`, `high_pounce`, `one_two`, rare `double_chase`, `sandtrap`, `quicksand`); remaining planned for Stage 11: `sting`, `twinsting`.
-- **Remaining debug keys** (not in `js/debug.js` yet; add with Stage 11): `U` = `sting` (`stampede.forcePath = 'low' | 'high'`). `Y` cycles all `STAMPEDE_SEQUENCES`; `cleanRun()` calls `resetStampede()` and `cleanDesertRun()` forces desert.
-- **Art status:** Stage 8/9/10 strips are cropped to the exact transparent strips (`dino_a_*`, `dino_b_*`, `worm_lunge.png`, `worm_burst.png`, `sand_mound.png`). Stage 11 scorpion strips are still to be prepared (`scorpion_scuttle.png`, `scorpion_low.png`, `scorpion_high.png`); prompts, cell sizes and cropping checklist are in `docs/desert-stampede.md` §8. Code for Stage 11 is not written yet.
+- **Sequences:** 9 of 9 implemented (`low_lunge`, `lunge_pair`, `high_pounce`, `one_two`, rare `double_chase`, `sandtrap`, `quicksand`, `sting`, `twinsting`).
+- Debug keys: `U` = `sting` (Shift+U forces the high tail via `stampede.forcePath`), `W` = `sandtrap`, `N` = `high_pounce`, `R` = `double_chase`; `Y` cycles all 9 `STAMPEDE_SEQUENCES`; `cleanRun()` calls `resetStampede()` and `cleanDesertRun()` forces desert.
+- **Art status:** Stage 8/9/10 strips are cropped to the exact transparent strips (`dino_a_*`, `dino_b_*`, `worm_lunge.png`, `worm_burst.png`, `sand_mound.png`). Stage 11 scorpion strips are prepared (`scorpion_scuttle.png`, `scorpion_low.png`, `scorpion_high.png`); prompts, cell sizes and cropping checklist are in `docs/desert-stampede.md` §8. Code for Stage 11 is in `js/stampede.js`.
 
 ## Release prep (after Stages 8–11)
 

@@ -1,5 +1,5 @@
 // Worlds: 1 = desert, 2 = old market. Handles the switch and draws the market.
-const MARKET_SCORE = 5;          // TEST value: set to 2000 before release
+const MARKET_SCORE = 5000;          // TEST value: set to 2000 before release
 const MARKET_CALM = 2.5;         // seconds with no obstacles after entering the market
 // Testing: ?world=2 starts in the market, ?gate=1 starts just before the gate.
 const params = new URLSearchParams(location.search);

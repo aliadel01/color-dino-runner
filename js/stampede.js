@@ -52,6 +52,16 @@ const WORM_LUNGE_DIVE = 0.42;                        // lunge time when the nose
 const WORM_LUNGE_END = WORM_LAUNCH + 0.18;           // sprite is gone after the dive
 const WORM_BURST_WARN = WORM_SECOND - WORM_PASS - WORM_BURST_LEAD; // burst bar duration
 const WORM_BURST_PASS_X = DINO_X + 18;               // leftmost dino box edge
+// Scorpion: Tail Strike (amber = low danger -> JUMP, violet = high danger -> DUCK / CUT JUMP).
+const SC_W = 200, SC_H = 120;        // drawn cell (source 400x240)
+const SC_FRAMES = { scuttle: 4, low: 3, high: 3 };
+const SC_HOLD_X = DINO_X + 200;    // holds here before the tail sweep
+const SC_WARN = 1.00, SC_LEAD = 0.32; // seconds
+const SC_SWEEP = 0.22;            // tail sweep duration, centred on the hit instant
+const SC_CLEAR = SC_SWEEP / 2;    // seconds after the hit instant the tail sweep is over
+const SC_DRAW_Y = GROUND - SC_H + 4;
+const SC_LOW_HIT = [0, GROUND - 44 - SC_DRAW_Y, SC_W, 46];   // low tail: top 44 px above ground
+const SC_HIGH_HIT = [0, GROUND - 145 - SC_DRAW_Y, SC_W, 103]; // high tail: heights 42..145 above ground
 
 const STAMPEDE_SEQUENCES = [
   { name: 'low_lunge', steps: [{ at: 1.70, type: 'dino_a' }] },
@@ -61,6 +71,8 @@ const STAMPEDE_SEQUENCES = [
   { name: 'double_chase', rare: true, steps: [{ at: 1.70, type: 'dino_a' }, { at: 2.26, type: 'dino_b' }, { at: 3.25, type: 'dino_a' }] },
   { name: 'sandtrap', steps: [{ at: 2.00, type: 'sandworm' }] },
   { name: 'quicksand', steps: [{ at: 2.00, type: 'sandworm' }, { at: 5.60, type: 'sandworm' }] },
+  { name: 'sting', steps: [{ at: 2.50, type: 'scorpion' }] },
+  { name: 'twinsting', steps: [{ at: 2.50, type: 'scorpion' }, { at: 5.20, type: 'scorpion' }] },
 ];
 
 // phase: '' | 'clear' | 'run'. wait counts down in the desert before the road is cleared.
@@ -119,6 +131,15 @@ function makeAttacker(step) {
       warned: false, cued: false, lungePassed: false, dived: false,
       mx: DINO_X + stampedeScrollSpeed() * burstAt, tBurst: burstAt,
       burstCued: false, burstPassed: false, burstDone: false, done: false,
+    };
+  }
+  if (step.type === 'scorpion') {
+    return {
+      kind: 'scorpion', left: step.at,
+      x: SC_HOLD_X + stampedeScrollSpeed() * (step.at - SC_WARN - SC_LEAD),
+      warned: false, cued: false, swept: false, skitter: false,
+      path: stampede.forcePath || (Math.random() < 0.5 ? 'low' : 'high'),
+      done: false,
     };
   }
   return null;
@@ -262,6 +283,54 @@ function updateSandworm(a, dt, scroll) {
   if (a.burstDone) a.done = true;
 }
 
+function scorpionX(a) {
+  if (a.left > SC_WARN + SC_LEAD) return SC_HOLD_X + stampedeScrollSpeed() * (a.left - SC_WARN - SC_LEAD); // enters from the right at road speed
+  return SC_HOLD_X;
+}
+
+function scorpionSweepX(a) {
+  // Tail hitbox x while the tail sweeps: from SC_HOLD_X+10 to DINO_X-80, centred on the hit instant.
+  if (a.left > SC_SWEEP / 2 || a.left < -SC_SWEEP / 2) return null;
+  const k = (SC_SWEEP / 2 - a.left) / SC_SWEEP;
+  return (SC_HOLD_X + 10) + (DINO_X - 80 - (SC_HOLD_X + 10)) * k;
+}
+
+function updateScorpion(a, dt, scroll) {
+  a.left -= dt;
+  if (!a.warned && a.left <= SC_WARN + SC_LEAD) {
+    a.warned = true;
+    // Skitter ticks + stinger whip.
+    beep(700, 900, .05, 'square');
+    beep(900, 1100, .05, 'square', .05);
+  }
+  if (!a.cued && a.left <= SC_LEAD) {
+    a.cued = true;
+    if (a.path === 'high') {
+      // High tail: quick high ticks from behind the dino.
+      beep(1100, 1500, .05, 'triangle');
+      beep(1400, 1900, .05, 'triangle', .05);
+    } else {
+      // Low tail: low growl.
+      beep(150, 85, .18, 'sawtooth');
+      beep(110, 65, .24, 'sawtooth', .18);
+    }
+  }
+  if (a.left <= -SC_CLEAR) a.swept = true;
+  if (a.swept) {
+    // Skitters off right at road speed + 220 px/s.
+    a.x = SC_HOLD_X + (stampedeScrollSpeed() + 220) * Math.max(0, -SC_CLEAR - a.left);
+  } else {
+    a.x = scorpionX(a);
+  }
+  // Sand kicked up while it scuttles around the hold position.
+  if (a.warned && !a.swept && a.x + SC_W > 0 && a.x < width + 40) {
+    if (Math.random() < 0.5) {
+      dust.push({ x: Math.max(4, a.x + 60 + Math.random() * 80), y: GROUND - 2 - Math.random() * 6, life: 0.3 });
+    }
+  }
+  if (a.x > width + SC_W + 40) a.done = true;
+}
+
 function cueDinoA(a) {
   beep(660, 990, .07, 'square');
   beep(880, 1320, .09, 'square', .09);
@@ -279,6 +348,10 @@ function updateAttacker(a, dt, scroll) {
   const isB = a.kind === 'dino_b';
   if (a.kind === 'sandworm') {
     updateSandworm(a, dt, scroll || 0);
+    return;
+  }
+  if (a.kind === 'scorpion') {
+    updateScorpion(a, dt, scroll || 0);
     return;
   }
   if (a.kind !== 'dino_a' && !isB) return;
@@ -396,6 +469,14 @@ function stampedeBox(a) {
       return [a.mx + hx, GROUND - hh, hw, hh];
     }
   }
+  if (a.kind === 'scorpion') {
+    // The tail sweep hitbox: x moves from SC_HOLD_X+10 to DINO_X-80, centred on the hit instant.
+    if (!a.cued) return null;
+    const sx = scorpionSweepX(a);
+    if (sx === null) return null;
+    const [hx, hy, hw, hh] = a.path === 'high' ? SC_HIGH_HIT : SC_LOW_HIT;
+    return [sx + hx, SC_DRAW_Y + hy, hw, hh];
+  }
   return null;
 }
 
@@ -416,6 +497,7 @@ function hitStampede() {
 function attackerTiming(a) {
   if (a.kind === 'dino_b') return [DINO_B_WARN, DINO_B_LEAD, DINO_B_CLEAR];
   if (a.kind === 'sandworm') return [WORM_WARN, WORM_LEAD, WORM_PASS];
+  if (a.kind === 'scorpion') return [SC_WARN, SC_LEAD, SC_CLEAR];
   return [DINO_A_WARN, DINO_A_LEAD, DINO_A_CLEAR];
 }
 
@@ -433,7 +515,14 @@ function activeStampede() {
       }
       continue;
     }
-    if (a.kind !== 'dino_a' && a.kind !== 'dino_b') continue;
+    if (a.kind !== 'dino_a' && a.kind !== 'dino_b' && a.kind !== 'scorpion') continue;
+    if (a.kind === 'scorpion') {
+      if (!a.warned) continue;
+      const [warn, lead] = attackerTiming(a);
+      if (a.left > warn + lead) continue;
+      candidates.push({ a, key: a.left, clear: attackerTiming(a)[2] });
+      continue;
+    }
     if (!a.warned || a.passed) continue;
     const [warn, lead] = attackerTiming(a);
     if (a.left > warn + lead) continue;
@@ -508,14 +597,14 @@ function drawStampedeTelegraphs() {
   drawWormRings();
   const active = activeStampede();
   if (!active) return;
-  if (active.kind === 'dino_b') {
+  if (active.kind === 'dino_b' || (active.kind === 'scorpion' && active.path === 'high')) {
     drawHighArc(active);
     return;
   }
   if (active.kind === 'sandworm' && active.lungePassed) return; // the burst uses the closing ring
   const cue = active.kind === 'sandworm'
     ? (active.cued && !active.lungePassed)
-    : (active.cued && !active.passed);
+    : (active.cued && (active.kind !== 'scorpion' || !active.swept));
   ctx.save();
   ctx.strokeStyle = cue ? '#ffd23f' : '#ffb028';
   ctx.globalAlpha = cue ? 1 : 0.8;
@@ -660,10 +749,37 @@ function drawSandworm(a) {
   }
 }
 
+function scorpionArt(a) {
+  if (a.left > SC_SWEEP / 2 || a.left < -SC_CLEAR) {
+    // Entering/holding: scuttle cycle.
+    return { name: 'desert_scorpion_scuttle', frame: reducedMotion ? 0 : Math.floor(time * 10) % SC_FRAMES.scuttle };
+  }
+  // Telegraph / sweep / retract frames for the chosen tail path.
+  const name = a.path === 'high' ? 'desert_scorpion_high' : 'desert_scorpion_low';
+  const frame = a.left > -SC_SWEEP / 2 ? 1 : 2;
+  return { name, frame };
+}
+
+function drawScorpion(a) {
+  const art = scorpionArt(a);
+  const img = IMG[art.name];
+  if (!img || !img.naturalWidth) return;
+  if (a.x > width + SC_W || a.x + SC_W < -20) return;
+  ctx.fillStyle = 'rgba(40,15,5,.3)';
+  ctx.beginPath();
+  ctx.ellipse(a.x + SC_W * 0.52, GROUND + 1, SC_W * 0.4, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.drawImage(img, art.frame * 400, 0, 400, 240, a.x, SC_DRAW_Y, SC_W, SC_H);
+}
+
 function drawStampede() {
   for (const a of attackers) {
     if (a.kind === 'sandworm') {
       drawSandworm(a);
+      continue;
+    }
+    if (a.kind === 'scorpion') {
+      drawScorpion(a);
       continue;
     }
     if (!a.warned) continue;
@@ -678,23 +794,25 @@ function drawStampedeWarning() {
   if (!active) return;
   const isB = active.kind === 'dino_b';
   const isWorm = active.kind === 'sandworm';
+  const isSC = active.kind === 'scorpion';
+  const violet = isB || (isSC && active.path === 'high');
   const wormBurst = isWorm && active.lungePassed;
-  const lead = isB ? DINO_B_LEAD : DINO_A_LEAD;
-  const warn = isB ? DINO_B_WARN : DINO_A_WARN;
+  const lead = isB ? DINO_B_LEAD : (isSC ? SC_LEAD : DINO_A_LEAD);
+  const warn = isB ? DINO_B_WARN : (isSC ? SC_WARN : DINO_A_WARN);
   const cue = isWorm
     ? (wormBurst ? active.burstCued && !active.burstPassed : active.cued && !active.lungePassed)
-    : (active.cued && !active.passed);
+    : (active.cued && (active.kind !== 'scorpion' || !active.swept));
   const px = 8, py = 44, w = 212, h = 52;
   const blink = !reducedMotion && (time * 8 | 0) % 2;
 
   ctx.fillStyle = '#3b2414';
   ctx.fillRect(px - 3, py - 3, w + 6, h + 6);
   const panel = cue
-    ? (isB ? (blink ? '#8e44ad' : '#c77dff') : (blink ? '#ff7a1f' : '#ffd23f'))
+    ? (violet ? (blink ? '#8e44ad' : '#c77dff') : (blink ? '#ff7a1f' : '#ffd23f'))
     : '#fff6e3';
   fillRect(panel, px, py, w, h);
   if (cue) {
-    const cueText = isB ? (y < 0 ? 'CUT JUMP!' : 'DUCK!') : 'JUMP!';
+    const cueText = violet ? (y < 0 ? 'CUT JUMP!' : 'DUCK!') : 'JUMP!';
     drawText(cueText, px + w / 2, py + 35, cueText.length > 6 ? 23 : 27);
     const cueAge = isWorm
       ? (wormBurst ? WORM_BURST_LEAD - active.tBurst : WORM_LEAD - active.left)
@@ -707,14 +825,14 @@ function drawStampedeWarning() {
     ctx.textAlign = 'center';
     ctx.lineWidth = 6;
     ctx.strokeStyle = '#3b2414';
-    ctx.fillStyle = isB ? '#e6c8ff' : '#ffd23f';
+    ctx.fillStyle = violet ? '#e6c8ff' : '#ffd23f';
     ctx.strokeText(cueText, 0, 0);
     ctx.fillText(cueText, 0, 0);
     ctx.restore();
   } else {
     const label = isWorm
       ? (wormBurst ? '! BURST AHEAD !' : '! SAND WORM !')
-      : (isB ? '! HIGH POUNCE !' : '! LOW LUNGE !');
+      : (isSC ? '! SCORPION TAIL STRIKE !' : (isB ? '! HIGH POUNCE !' : '! LOW LUNGE !'));
     drawText(label, px + w / 2, py + 21, 15);
     let fill;
     if (isWorm) {
@@ -726,7 +844,7 @@ function drawStampedeWarning() {
     }
     fill = Math.max(0, Math.min(1, fill));
     fillRect('#3b2414', px + 14, py + 29, w - 28, 14);
-    const barColor = isB
+    const barColor = violet
       ? (fill > 0.7 ? '#7b3fd1' : '#c77dff')
       : (fill > 0.7 ? '#ff7a1f' : '#ffd23f');
     fillRect(barColor, px + 16, py + 31, (w - 32) * fill, 10);

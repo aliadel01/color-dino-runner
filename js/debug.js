@@ -79,6 +79,10 @@ addEventListener('keydown', e => {
     playStampede('high_pounce');
   } else if (e.code === 'KeyW') {                      // Sand Worm Ground Burst at once
     playStampede('sandtrap');
+  } else if (e.code === 'KeyU') {                      // Scorpion Tail Strike at once (Shift forces high tail)
+    cleanDesertRun();
+    if (e.shiftKey) stampede.forcePath = 'high';
+    spawnStampede(STAMPEDE_SEQUENCES.find(s => s.name === 'sting'));
   } else if (e.code === 'KeyR') {                      // rare Double Predator Chase at once
     playStampede('double_chase');
   } else if (e.code === 'KeyY') {                      // cycle all desert stampede sequences
