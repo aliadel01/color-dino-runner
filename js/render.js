@@ -97,6 +97,7 @@ function drawGround(night) {
 function drawObstacles() {
   for (const o of obstacles) {
     if (o.rock) drawRock(o);
+    else if (o.market) drawMarketObstacle(o);
     else if (o.dry) drawDryCactus(o);
     else drawSprite(o.bird ? 'bird' + ((time * 6 | 0) % 2) : o.kind, o.x, o.y);
   }
@@ -162,10 +163,14 @@ function draw(showHitboxes) {
   shakeScreen();
   drawSky(phase);
   drawCelestials(night);
-  drawParallax('far', 0.1, 90, 1 - night * 0.5);
-  drawVolcano();
-  drawParallax('near', 0.3, 55, 0.85 - night * 0.35);
-  drawGround(night);
+  if (world.mix < 1) {
+    drawParallax('far', 0.1, 90, (1 - night * 0.5) * (1 - world.mix));
+    drawVolcano();
+    drawParallax('near', 0.3, 55, (0.85 - night * 0.35) * (1 - world.mix));
+    drawGround(night);
+  }
+  drawMarket(night);
+  drawGate();
   drawEffects();
   drawObstacles();
   drawItems();
@@ -176,6 +181,7 @@ function draw(showHitboxes) {
   drawStorm();
   drawVolcanoWarning();
   drawScore();
+  drawWorldMessage();
   drawLootHud();
   drawPerfect();
   drawTutorial();

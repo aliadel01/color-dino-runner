@@ -28,6 +28,8 @@ function reset() {
   resetBirdKill();
   resetPersona();
   resetTutorial();
+  resetWorld();
+  resetMarket();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;
@@ -53,8 +55,9 @@ function togglePause() {
 }
 
 function spawn() {
-  if (volcanoBusy() || ostrichBusy()) return;
+  if (volcanoBusy() || ostrichBusy() || worldClearing()) return;
   if (spawnReward()) return;
+  if (inMarket()) return spawnSequence();
   if (!storm.time && spawnTreasure()) return;
   if (score() > 60 && Math.random() < 0.35) {
     const lift = BIRD.lifts[Math.random() * BIRD.lifts.length | 0];
@@ -94,7 +97,7 @@ function gameOver() {
   state = 'over';
   deadAt = time;
   sounds.crash();
-  if (score() > best) { best = score(); saveBest(); }
+  if (!TEST_RUN && score() > best) { best = score(); saveBest(); }
 }
 
 function updateDust(dt, scroll) {
@@ -128,10 +131,12 @@ function step(dt) {
   // The game does not speed up during a sandstorm or an eruption.
   if (!storm.time && !volcano.time) speed = Math.min(MAX_SPEED, speed + ACCELERATION * dt);
   updateStorm(dt);
+  updateWorld();
   updateVolcano(dt);
   // Narrow screens scroll a bit slower to leave time to react.
   const scroll = speed * Math.max(0.75, Math.min(1, width / 800)) * ostrichPace() * dt;
   distance += scroll;
+  moveGate(scroll);
 
   flash -= dt;
   if (Math.floor(score() / 100) > milestone) { milestone++; flash = 1; sounds.milestone(); }
@@ -139,12 +144,13 @@ function step(dt) {
   updateDust(dt, scroll);
   updateDino(dt);
   updateObstacles(scroll);
+  updateMarket();
   updateOstrich(dt, scroll);
   updateStomp(dt);
   if (hitSomething()) gameOver();
   else {
     updateDodge(dt);
-    achieve('runner', score());
+    if (!TEST_RUN) achieve('runner', score());
     updatePersona(dt);
     updateLoot(dt, scroll);
     updateEffects(dt, scroll);

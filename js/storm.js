@@ -23,7 +23,7 @@ function updateStorm(dt) {
       storm.reward = true;
       storm.message = 1.5;
     }
-  } else if (!volcano.shown && !ostrich.phase && score() >= STORM_SCORE && (storm.wait -= dt) <= 0) {
+  } else if (!worldSwitching() && !volcano.shown && !ostrich.phase && score() >= STORM_SCORE && (storm.wait -= dt) <= 0) {
     storm.time = dt;
     // A stronger storm howls lower and longer.
     const k = Math.min(storm.level, 2);

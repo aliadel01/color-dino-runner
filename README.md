@@ -169,6 +169,38 @@ Locked medals look different from unlocked ones. When you reach a new level, a n
 
 These change only how the dinosaur looks, never its hitboxes. With reduced motion, the squash is smaller and the lean, hop and knockback are off.
 
+## Worlds
+
+The run starts in the desert. At the market score, the road clears, a gate arrives and the Old Market begins. No obstacles appear while the gate is coming, or for 2.5 seconds after you pass it.
+
+| Event | Desert | Old Market |
+| --- | --- | --- |
+| Sandstorm | Yes | Yes |
+| Volcano | Yes | No |
+
+The market score and the calm time are `MARKET_SCORE` and `MARKET_CALM` in `js/world.js`. `MARKET_SCORE` is set low for testing; use 2000 for release. For testing, add `?world=2` to the address to start in the market, or `?gate=1` to start just before the gate.
+
+## Market obstacles and sequences
+
+In the Old Market, obstacles come in ready-made sequences with a short rest between them. Cacti from normal spawns do not appear there. The mail ostrich still brings its own cactus challenges.
+
+| Obstacle | What to do |
+| --- | --- |
+| Clay jars (three sizes) | Jump |
+| Bird cage | Jump |
+| Hand cart | Jump |
+| Washing line | Duck |
+
+| Sequence | Order |
+| --- | --- |
+| rush | cage, washing line, cart |
+| potter | small jar, medium jar, washing line, tall jar |
+| drop | small jar with cut jump coins, washing line, cage |
+| flyer | cart, pterodactyl, tall jar |
+| laundry | washing line, medium jar, washing line, cart |
+
+Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another.
+
 ## Effects and comfort
 
 - Running animation, dust, and moving clouds and mountains.

@@ -30,8 +30,8 @@ function updateDodge(dt) {
 
   for (const o of obstacles) {
     if (o.passed) continue;
-    // Birds ducked under are judged by timing, everything else by distance.
-    if (o.bird && isLow()) {
+    // Birds and washing ducked under are judged by timing, everything else by distance.
+    if ((o.bird || o.over) && isLow()) {
       if (o.ducked === undefined && o.x <= DINO_X + 78) o.ducked = time - dodge.duckStart <= DUCK_WINDOW;
     } else {
       o.gap = Math.min(o.gap ?? Infinity, gapTo(o));
@@ -45,7 +45,7 @@ function finishDodge(o) {
   const perfect = o.ducked || o.gap <= DODGE_MARGIN;
   // Cacti standing side by side count as one obstacle.
   const next = obstacles[obstacles.indexOf(o) + 1];
-  if (next && !o.bird && !next.bird && next.x - o.x < o.w) {
+  if (next && !o.bird && !next.bird && !o.over && !next.over && next.x - o.x < o.w) {
     next.gap = Math.min(next.gap ?? Infinity, perfect ? 0 : Infinity);
     return;
   }

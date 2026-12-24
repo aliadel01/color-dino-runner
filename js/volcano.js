@@ -53,7 +53,7 @@ const fury = () => Math.min(volcano.level, VOLCANO_LEVELS.length - 1);
 
 function moveVolcano(dt) {
   if (!volcano.shown) {
-    if (storm.time || storm.reward || ostrich.phase || score() < VOLCANO_SCORE || (volcano.wait -= dt) > 0) return;
+    if (worldBlocksVolcano() || storm.time || storm.reward || ostrich.phase || score() < VOLCANO_SCORE || (volcano.wait -= dt) > 0) return;
     // Never two quiet visits in a row.
     const fake = !volcano.faked && Math.random() < DORMANT_CHANCE;
     const wake = 5 + Math.random() * 4;

@@ -3,6 +3,7 @@ let forcedMove;
 const realToss = tossChallenge;
 tossChallenge = () => realToss(forcedMove);     // undefined keeps the random pick
 
+let testSequence = 0;
 const MOVE_KEYS = { Digit3: 'tall', Digit4: 'cut', Digit5: 'hop', Digit6: 'stomp', Digit7: 'double' };
 
 // Start a run with a clear road and no other event.
@@ -18,7 +19,7 @@ function cleanRun() {
 addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code === 'Digit1') { cleanRun(); storm.time = 0.001; }
-  else if (e.code === 'Digit2') {
+  else if (e.code === 'Digit2' && world.phase === 'desert') {   // no volcano in the market
     cleanRun();
     const wake = 1;
     Object.assign(volcano, { shown: 0.001, x: width + 200, wake, fake: false,
@@ -27,5 +28,9 @@ addEventListener('keydown', e => {
     cleanRun();
     forcedMove = MOVE_KEYS[e.code];
     go('clear');
+  } else if (e.code === 'Digit9') {                    // market sequences, one after another
+    cleanRun();
+    Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
+    spawnSequence(SEQUENCES[testSequence++ % SEQUENCES.length]);
   } else if (e.code === 'Digit8') dodge.bonus += (450 - score() % 1000 + 1000) % 1000;   // jump to night
 });
