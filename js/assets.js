@@ -25,6 +25,7 @@ const IMAGE_FILES = {
   market_jar_s: 'assets/market/jar_s.png',
   market_jar_m: 'assets/market/jar_m.png',
   market_jar_l: 'assets/market/jar_l.png',
+  market_awning: 'assets/market/awning.png',
   market_cage: 'assets/market/cage.png',
   market_cart: 'assets/market/cart.png',
   market_clothesline: 'assets/market/clothesline.png',

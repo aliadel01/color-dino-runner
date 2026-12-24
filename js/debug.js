@@ -30,6 +30,7 @@ addEventListener('keydown', e => {
     go('clear');
   } else if (e.code === 'Digit9') {                    // market sequences, one after another
     cleanRun();
+    awnings = [];
     Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
     spawnSequence(SEQUENCES[testSequence++ % SEQUENCES.length]);
   } else if (e.code === 'Digit8') dodge.bonus += (450 - score() % 1000 + 1000) % 1000;   // jump to night

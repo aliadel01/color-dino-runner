@@ -190,9 +190,16 @@ In the Old Market, obstacles come in ready-made sequences with a short rest betw
 | Bird cage | Jump |
 | Hand cart | Jump |
 | Washing line | Duck |
+| Cloth awning | Jump onto it to bounce (optional) |
+
+### Awning bounce
+
+Jump and fall onto the awning to bounce higher than a normal jump. Five high coins can only be reached this way. The awning is never deadly: if you miss it or run past it, you only lose the coins. Some awnings tear after you use them. Holding duck during the bounce makes it lower. With reduced motion, there are no speed lines and no shake.
 
 | Sequence | Order |
 | --- | --- |
+| arcade | cage, washing line, awning and high coins, cart |
+| trampoline | small jar, awning and high coins, washing line, medium jar |
 | rush | cage, washing line, cart |
 | potter | small jar, medium jar, washing line, tall jar |
 | drop | small jar with cut jump coins, washing line, cage |

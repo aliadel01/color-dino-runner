@@ -143,6 +143,7 @@ function step(dt) {
 
   updateDust(dt, scroll);
   updateDino(dt);
+  updateAwnings(dt, scroll);
   updateObstacles(scroll);
   updateMarket();
   updateOstrich(dt, scroll);

@@ -13,9 +13,23 @@ const CLOTHES_LIFT = 40;     // space under the washing, enough for a ducking di
 const SEQUENCE_REST = 1.2;   // seconds of empty road between two sequences
 
 // at = seconds of travel after the sequence starts, so it stays fair at any speed.
-// type: a market obstacle, 'bird' (low flyer), 'arc' (coins over a jump) or 'cut' (cut jump coins).
+// type: a market obstacle, 'bird' (low flyer), 'awning', 'arc' (coins over a jump),
+// 'cut' (cut jump coins) or 'high' (coins that only an awning bounce can reach).
+// After an awning, leave 1.6 seconds before the next obstacle so the dino can land.
 // Keep at least 0.85 seconds between two obstacles.
 const SEQUENCES = [
+  { name: 'arcade', steps: [
+    { at: 0,    type: 'cage' },
+    { at: 0.95, type: 'clothesline' },
+    { at: 1.95, type: 'awning' }, { at: 1.95, type: 'high' },
+    { at: 3.65, type: 'cart' },
+  ] },
+  { name: 'trampoline', steps: [
+    { at: 0,    type: 'jar_s' },
+    { at: 1.0,  type: 'awning' }, { at: 1.0, type: 'high' },
+    { at: 2.7,  type: 'clothesline' },
+    { at: 3.65, type: 'jar_m' },
+  ] },
   { name: 'rush', steps: [
     { at: 0,    type: 'cage' },
     { at: 0.95, type: 'clothesline' },
@@ -45,10 +59,22 @@ const SEQUENCES = [
   ] },
 ];
 
+// The awning is a trampoline, not an obstacle: it can never end the run.
+const AWNING_W = 116;            // drawn width
+const AWNING_TOP = 46;           // height of the cloth above the ground
+const AWNING_VELOCITY = -800;    // bounce speed (a normal jump is -720)
+const AWNING_TEAR = 0.4;         // chance that it collapses after you use it
+
 let lastSequence = null;
+let awnings = [];
+let bounced = false, rush = 0, lastHeight = 0;   // rush: seconds of speed lines left
 
 const inMarket = () => world.phase === 'market';
-function resetMarket() { lastSequence = null; }
+function resetMarket() {
+  lastSequence = null;
+  awnings = [];
+  bounced = false; rush = 0; lastHeight = 0;
+}
 
 // Places a whole sequence past the right edge. Called from spawn().
 function spawnSequence(sequence) {
@@ -71,6 +97,13 @@ function spawnSequence(sequence) {
       for (const [s, up] of [[0.08, 82], [0.2, 131], [0.3, 131], [0.38, 92], [0.46, 18]]) {
         items.push({ type: 'coin', x: x + v * (s - 0.2), y: GROUND - up });
       }
+    } else if (type === 'awning') {
+      awnings.push({ x: x - AWNING_W / 2, used: 0, torn: Math.random() < AWNING_TEAR });
+    } else if (type === 'high') {
+      // s = seconds after the bounce. All of them are above the reach of a normal jump.
+      for (const [s, up] of [[0.2, 193], [0.29, 208], [0.37, 214], [0.45, 208], [0.54, 193]]) {
+        items.push({ type: 'coin', x: x + v * s, y: GROUND - up });
+      }
     } else if (type === 'bird') {
       obstacles.push({ bird: true, x: x - BIRD.w / 2, y: GROUND - 74, w: BIRD.w, hit: BIRD.hit });
     } else {
@@ -87,8 +120,71 @@ function marketObstacle(type, centre) {
   return { market: type, over, x: centre - w / 2, y, w, h, hit: [[w * hx, h * hy, w * hw, h * hh]] };
 }
 
-// A sound when an obstacle comes into view.
+// Called after the dino moves: bounces it when it falls onto an awning.
+function updateAwnings(dt, scroll) {
+  rush -= dt;
+  const height = -y;
+  for (const a of awnings) {
+    a.x -= scroll;
+    if (a.used) a.used += dt;
+    const under = a.x < DINO_X + 70 && a.x + AWNING_W > DINO_X + 30;
+    if (!a.used && under && vy > 0 && lastHeight >= AWNING_TOP && height <= AWNING_TOP) bounce(a);
+  }
+  awnings = awnings.filter(a => a.x + AWNING_W > 0);
+  lastHeight = -y;
+}
+
+function bounce(a) {
+  a.used = 0.001;
+  y = -AWNING_TOP;
+  vy = AWNING_VELOCITY;
+  bounced = true;
+  rush = 0.35;
+  fx.shake = 0.15;
+  clothBits(DINO_X + 48, 10);
+  beep(140, 560, .2, 'sine');              // rubber
+  beep(560, 280, .22, 'triangle', .1);
+}
+
+function clothBits(x, count) {
+  for (let i = 0; i < count; i++) {
+    fx.bits.push({ x: x + Math.random() * 30 - 15, y: GROUND - AWNING_TOP,
+      vx: Math.random() * 200 - 100, vy: -40 - Math.random() * 120,
+      life: 0.3 + Math.random() * 0.3, size: 3 + Math.random() * 3, color: i % 2 ? '#c4472f' : '#f2dfb8' });
+  }
+}
+
+// Frames: 0 flat, 1 pushed down, 2 springing back, 3 torn.
+function drawAwnings() {
+  const img = IMG.market_awning;
+  if (!img.naturalWidth) return;
+  const fw = img.width / 4, h = img.height * AWNING_W / fw;
+  for (const a of awnings) {
+    const frame = !a.used ? 0 : a.used < 0.1 ? 1 : a.used < 0.22 ? 2 : a.torn ? 3 : 0;
+    ctx.drawImage(img, frame * fw, 0, fw, img.height, a.x, GROUND - AWNING_TOP - 10, AWNING_W, h);
+    if (!a.used && !bounced) drawText('▲ bounce', a.x + AWNING_W / 2, GROUND - AWNING_TOP - 18, 13);
+  }
+}
+
+// Speed lines while the bounce throws the dino up.
+function drawSpeedLines() {
+  if (reducedMotion || rush <= 0 || state !== 'run') return;
+  ctx.globalAlpha = Math.min(1, rush * 4) * 0.8;
+  for (let i = 0; i < 9; i++) {
+    const x = DINO_X + 4 + i * 9 % 70, top = GROUND + y + 6 + i * 23 % 40;
+    fillRect('#fff6e3', x, top, 2, 14 + i % 3 * 10);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// A sound when an obstacle comes into view, and the tear of a used awning.
 function updateMarket() {
+  for (const a of awnings) {
+    if (a.used < 0.22 || !a.torn || a.fell) continue;
+    a.fell = true;
+    clothBits(a.x + AWNING_W / 2, 14);
+    beep(300, 70, .25, 'sawtooth');
+  }
   for (const o of obstacles) {
     if (!o.market || o.heard || o.x > width - 20) continue;
     o.heard = true;

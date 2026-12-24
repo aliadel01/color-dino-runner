@@ -171,12 +171,14 @@ function draw(showHitboxes) {
   }
   drawMarket(night);
   drawGate();
+  drawAwnings();
   drawEffects();
   drawObstacles();
   drawItems();
   drawBirdKill();
   drawDust();
   drawPersona();
+  drawSpeedLines();
   drawOstrich();
   drawStorm();
   drawVolcanoWarning();
