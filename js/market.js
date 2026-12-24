@@ -100,6 +100,7 @@ function resetMarket() {
   bounced = false; rush = 0; lastHeight = 0;
   sinceEscape = 0;
   resetEscape();
+  resetReward();
 }
 
 // Places a whole sequence past the right edge. Called from spawn().
@@ -110,6 +111,8 @@ function spawnSequence(sequence) {
   const v = speed * Math.max(0.75, Math.min(1, width / 800));
   const stretch = storm.time ? stormLevel().gap : 1;              // more room during a storm
   let end = 0;
+  if (sequence.rare) startEscape();
+  const firstObstacle = obstacles.length, firstItem = items.length;
   for (const { at, type } of sequence.steps) {
     const t = at * stretch, x = width + v * t;                    // x is the centre
     end = Math.max(end, t);
@@ -139,6 +142,11 @@ function spawnSequence(sequence) {
     } else {
       obstacles.push(marketObstacle(type, x));
     }
+  }
+  // Mark the escape's obstacles and coins, to know when it is over.
+  if (sequence.rare) {
+    for (const o of obstacles.slice(firstObstacle)) o.escape = true;
+    for (const i of items.slice(firstItem)) i.escape = true;
   }
   nextSpawn = v * (end + SEQUENCE_REST + Math.random() * 0.4);
 }

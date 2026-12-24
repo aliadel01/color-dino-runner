@@ -25,6 +25,7 @@ function smashJars(jars) {
   obstacles = obstacles.filter(o => o !== jars);
   loot.coins += 3;
   saveLoot();
+  if (jars.escape) { escapeRun.got += 3; impact(0.5); }
   const x = jars.x + jars.w / 2;
   for (let i = 0; i < 10; i++) {
     jarShards.push({ frame: i % 6, x: x + Math.random() * 20 - 10, y: jars.y + Math.random() * 40,

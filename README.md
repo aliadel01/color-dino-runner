@@ -220,6 +220,8 @@ A rare, harder sequence that only appears after 3 to 5 normal ones, never during
 | 4. Rolling boulder | Let the bounce carry you over it (release duck) |
 | 5. Awning | Jump onto it and collect the five high coins |
 
+**Reward:** survive all five steps with all 8 coins and you get +100 points and a CRAZY ESCAPE! banner that shows how many of the 8 coins you collected (3 from the jars, 5 above the awning). With fewer coins, an ALMOST! banner shows your count and there is no bonus. The view zooms and shakes briefly, with a smaller hit when you stomp the jars. With reduced motion, there is no zoom or shake. The code is in `js/reward.js`.
+
 Breaking jars does not count toward the Cactus Breaker achievement. The new pieces are in `js/escape.js`, and the sequence is in `js/market.js`. For testing, press 0 to play it at once.
 
 Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another.

@@ -14,6 +14,7 @@ function cleanRun() {
   resetStorm(); resetVolcano(); resetOstrich();
   storm.wait = volcano.wait = ostrich.wait = 1e9;   // no random events while testing
   obstacles = []; items = []; nextSpawn = 800;
+  resetReward();
 }
 
 addEventListener('keydown', e => {

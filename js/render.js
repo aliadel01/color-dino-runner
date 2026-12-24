@@ -163,6 +163,8 @@ function draw(showHitboxes) {
   const night = Math.max(0, Math.min(1, (phase - 450) / 100, (950 - phase) / 100));
 
   shakeScreen();
+  ctx.save();
+  applyImpact();          // zoom and shake the world, not the HUD
   drawSky(phase);
   drawCelestials(night);
   if (world.mix < 1) {
@@ -184,12 +186,14 @@ function draw(showHitboxes) {
   drawPersona();
   drawSpeedLines();
   drawOstrich();
+  ctx.restore();
   drawStorm();
   drawVolcanoWarning();
   drawScore();
   drawWorldMessage();
   drawLootHud();
   drawPerfect();
+  drawEscapeBanner();
   drawTutorial();
   drawOverlay();
   if (showHitboxes) drawHitboxes();

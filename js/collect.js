@@ -55,6 +55,7 @@ function collect(item) {
   if (item.type === 'chili') return breatheFire();
   if (item.type === 'coin') {
     loot.coins++;
+    if (item.escape) escapeRun.got++;
     beep(990, 1480, .07, 'square');
   } else if (item.type === 'relic') {
     loot.relics++;

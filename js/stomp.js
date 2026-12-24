@@ -27,14 +27,19 @@ function stomp(cactus) {
 // Returns true for a deadly hit. A hit from above on a dry cactus is a stomp.
 function hitSomething() {
   const dino = dinoBoxes();
-  const feet = GROUND - 6 + y;
   for (const o of obstacles) {
     if (o.broken !== undefined) continue;
-    const touching = o.hit.some(([hx, hy, hw, hh]) => dino.some(([x, top, w, h]) =>
-      x < o.x + hx + hw && x + w > o.x + hx && top < o.y + hy + hh && top + h > o.y + hy));
+    let touching = false, fromAbove = false;
+    for (const [hx, hy, hw, hh] of o.hit) {
+      for (const [x, top, w, h] of dino) {
+        if (!(x < o.x + hx + hw && x + w > o.x + hx && top < o.y + hy + hh && top + h > o.y + hy)) continue;
+        touching = true;
+        // Judged against the part that was touched: a shoulder or an arm counts like the very top.
+        if (top + h <= o.y + hy + STOMP_SLACK) fromAbove = true;
+      }
+    }
     if (!touching) continue;
-    const cactusTop = o.y + Math.min(...o.hit.map(box => box[1]));
-    if ((o.dry || o.bird) && ducking && y < 0 && vy > 0 && feet <= cactusTop + STOMP_SLACK) (o.bird ? killBird : o.cracked ? smashJars : stomp)(o);
+    if ((o.dry || o.bird) && ducking && y < 0 && vy > 0 && fromAbove) (o.bird ? killBird : o.cracked ? smashJars : stomp)(o);
     else return true;
   }
   return false;

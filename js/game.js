@@ -158,6 +158,7 @@ function step(dt) {
     updatePersona(dt);
     updateLoot(dt, scroll);
     updateEffects(dt, scroll);
+    updateReward(dt);
   }
 }
 
