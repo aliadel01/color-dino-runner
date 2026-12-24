@@ -32,12 +32,35 @@ const DINO_B_HIT = [16, -39, 148, 103];
 const DINO_B_DRAW_Y = GROUND - DINO_B_H + 4;
 const DINO_B_CLEAR = 0.12;                  // seconds after the hit instant once the pounce has fully passed the dino
 
+// Sand Worm — Ground Burst (amber = low danger -> JUMP twice: rear lunge, then front pillar).
+const WORM_LUNGE = { w: 160, h: 90, frames: 4 };     // drawn cell (source 320x180)
+const WORM_BURST = { w: 120, h: 130, frames: 4 };    // drawn cell (source 240x260)
+const WORM_MOUND = { w: 64, h: 36, frames: 3 };      // drawn cell (source 128x72)
+const WORM_REL = 600, WORM_WARN = 1.35, WORM_LEAD = 0.30, WORM_PASS = 0.28;
+const WORM_SECOND = 1.75;                            // seconds from the rear hit to the front burst hit
+const WORM_BURST_LEAD = 0.30;                        // cue 2 before the pillar reaches the dino
+const WORM_BURST_HOLD = 0.42;                        // pillar stays after the hit before it is gone
+const WORM_BURST_HIT = [14, 0, 46, 82];              // w=46, h=82 maximum
+const WORM_LAUNCH = 0.45;                            // seconds from cue 1 to the end of the lunge
+const WORM_START_X = DINO_X - WORM_LUNGE.w + 20;
+const WORM_END_X = DINO_X + 190;
+const WORM_LUNGE_HIT = [16, 44, 128, 42];            // low strip: top 42 px above ground, bottom at the sand
+const WORM_LUNGE_DRAW_Y = GROUND - WORM_LUNGE.h + 4;
+const WORM_BURST_DRAW_Y = GROUND - WORM_BURST.h + 4;
+const WORM_MOUND_DRAW_Y = GROUND - WORM_MOUND.h + 4;
+const WORM_LUNGE_DIVE = 0.42;                        // lunge time when the nose dives
+const WORM_LUNGE_END = WORM_LAUNCH + 0.18;           // sprite is gone after the dive
+const WORM_BURST_WARN = WORM_SECOND - WORM_PASS - WORM_BURST_LEAD; // burst bar duration
+const WORM_BURST_PASS_X = DINO_X + 18;               // leftmost dino box edge
+
 const STAMPEDE_SEQUENCES = [
   { name: 'low_lunge', steps: [{ at: 1.70, type: 'dino_a' }] },
   { name: 'lunge_pair', steps: [{ at: 1.70, type: 'dino_a' }, { at: 4.40, type: 'dino_a' }] },
   { name: 'high_pounce', steps: [{ at: 1.60, type: 'dino_b' }] },
   { name: 'one_two', steps: [{ at: 1.70, type: 'dino_a' }, { at: 4.50, type: 'dino_b' }] },
   { name: 'double_chase', rare: true, steps: [{ at: 1.70, type: 'dino_a' }, { at: 2.26, type: 'dino_b' }, { at: 3.25, type: 'dino_a' }] },
+  { name: 'sandtrap', steps: [{ at: 2.00, type: 'sandworm' }] },
+  { name: 'quicksand', steps: [{ at: 2.00, type: 'sandworm' }, { at: 5.60, type: 'sandworm' }] },
 ];
 
 // phase: '' | 'clear' | 'run'. wait counts down in the desert before the road is cleared.
@@ -72,6 +95,10 @@ function pickStampedeSequence() {
   return pool[Math.floor(Math.random() * pool.length)] || normals[0];
 }
 
+function stampedeScrollSpeed() {
+  return speed * Math.max(0.75, Math.min(1, width / 800));
+}
+
 function makeAttacker(step) {
   if (step.type === 'dino_a') {
     return {
@@ -83,6 +110,15 @@ function makeAttacker(step) {
     return {
       kind: 'dino_b', left: step.at, x: DINO_B_START_X - 25,
       warned: false, cued: false, passed: false, landed: false, done: false,
+    };
+  }
+  if (step.type === 'sandworm') {
+    const burstAt = step.at + WORM_SECOND;
+    return {
+      kind: 'sandworm', at: step.at, left: step.at, x: WORM_START_X - 25,
+      warned: false, cued: false, lungePassed: false, dived: false,
+      mx: DINO_X + stampedeScrollSpeed() * burstAt, tBurst: burstAt,
+      burstCued: false, burstPassed: false, burstDone: false, done: false,
     };
   }
   return null;
@@ -142,6 +178,90 @@ function dinoBLift(left) {
   return 0;
 }
 
+function wormWarningX(left) {
+  const k = Math.max(0, Math.min(1, 1 - (left - WORM_LEAD) / WORM_WARN));
+  return WORM_START_X - 25 + 25 * k * k;
+}
+
+function wormLungeX(left) {
+  if (left > WORM_LEAD) return wormWarningX(left);
+  const t = WORM_LEAD - left;
+  if (t <= WORM_LAUNCH) {
+    const k = Math.min(1, t / WORM_LAUNCH);
+    return WORM_START_X + (WORM_END_X - WORM_START_X) * k * k;
+  }
+  return WORM_END_X + WORM_REL * (t - WORM_LAUNCH);
+}
+
+function cueWormLunge(a) {
+  beep(330, 440, .07, 'square');
+  beep(440, 587, .09, 'square', .09);
+  beep(587, 784, .11, 'square', .19);
+  if (!reducedMotion) burst(Math.max(8, Math.min(width - 8, a.x + 60)), 10, '#f6d29a', 1.2);
+}
+
+function cueWormBurst(a) {
+  beep(180, 65, .24, 'square');
+  beep(100, 50, .30, 'sawtooth', .03);
+  if (!reducedMotion) {
+    burst(Math.max(8, Math.min(width - 8, a.mx + WORM_BURST.w / 2)), 16, '#f6d29a', 1.7);
+    fx.shake = 0.18;
+  }
+}
+
+function updateSandworm(a, dt, scroll) {
+  a.left -= dt;
+  if (!a.warned && a.left <= WORM_WARN + WORM_LEAD) {
+    a.warned = true;
+    beep(120, 70, .22, 'sawtooth');           // worm hiss / rumble
+    beep(320, 120, .16, 'triangle', .10);
+  }
+  if (!a.cued && a.left <= WORM_LEAD) {
+    a.cued = true;
+    cueWormLunge(a);
+  }
+  if (!a.lungePassed && a.left <= -WORM_PASS) a.lungePassed = true;
+  if (a.left > WORM_LEAD - WORM_LUNGE_END) a.x = wormLungeX(a.left);
+
+  // Sand splash when the lunge nose-dives back into the sand.
+  if (a.cued && !a.dived && a.left <= WORM_LEAD - WORM_LUNGE_DIVE) {
+    a.dived = true;
+    if (!reducedMotion) burst(Math.max(8, Math.min(width - 8, a.x + 100)), 12, '#f6d29a', 1.4);
+  }
+
+  // Beat 2 is a world-scrolled mound/pillar ahead of the dino.
+  a.mx -= scroll;
+  const vNow = dt > 0 ? scroll / dt : 0;
+  a.tBurst = vNow > 1 ? (a.mx - DINO_X) / vNow : a.left + WORM_SECOND;
+  if (!a.burstCued && a.tBurst <= WORM_BURST_LEAD) {
+    a.burstCued = true;
+    cueWormBurst(a);
+  }
+  if (a.burstCued && !a.burstPassed &&
+      a.mx + WORM_BURST_HIT[0] + WORM_BURST_HIT[2] < WORM_BURST_PASS_X) {
+    a.burstPassed = true;
+  }
+  if (a.burstCued && a.tBurst <= -WORM_BURST_HOLD) a.burstDone = true;
+
+  // Light track rumble while the worm is under the road.
+  if (!reducedMotion && a.warned) {
+    if (!a.lungePassed) fx.shake = Math.max(fx.shake, 0.05);
+    else if (a.burstCued && !a.burstPassed) fx.shake = Math.max(fx.shake, 0.06);
+  }
+
+  // Sand kicked up while the worm lunges.
+  if (a.warned && a.cued && !a.lungePassed && a.x + WORM_LUNGE.w > 0 && a.x < width + 40) {
+    if (Math.random() < 0.55) {
+      dust.push({
+        x: Math.max(4, a.x + 24 + Math.random() * 70),
+        y: GROUND - 2 - Math.random() * 6,
+        life: 0.3,
+      });
+    }
+  }
+  if (a.burstDone) a.done = true;
+}
+
 function cueDinoA(a) {
   beep(660, 990, .07, 'square');
   beep(880, 1320, .09, 'square', .09);
@@ -155,8 +275,12 @@ function cueDinoB(a) {
   if (!reducedMotion) burst(Math.max(8, a.x + 50), 10, '#f6d29a', 1.0);
 }
 
-function updateAttacker(a, dt) {
+function updateAttacker(a, dt, scroll) {
   const isB = a.kind === 'dino_b';
+  if (a.kind === 'sandworm') {
+    updateSandworm(a, dt, scroll || 0);
+    return;
+  }
   if (a.kind !== 'dino_a' && !isB) return;
   const warn = isB ? DINO_B_WARN : DINO_A_WARN;
   const lead = isB ? DINO_B_LEAD : DINO_A_LEAD;
@@ -242,7 +366,7 @@ function updateStampede(dt, scroll) {
     return;
   }
   stampede.rumble += dt;
-  for (const a of attackers) updateAttacker(a, dt);
+  for (const a of attackers) updateAttacker(a, dt, scroll);
   if (stampede.apex && !stampede.apex.paid && attackers.length && attackers.every(a => a.passed)) {
     finishApex();
   }
@@ -262,6 +386,16 @@ function stampedeBox(a) {
     const [hx, hy, hw, hh] = DINO_B_HIT;
     return [a.x + hx, DINO_B_DRAW_Y + hy, hw, hh];
   }
+  if (a.kind === 'sandworm') {
+    if (a.cued && !a.lungePassed) {
+      const [hx, hy, hw, hh] = WORM_LUNGE_HIT;
+      return [a.x + hx, WORM_LUNGE_DRAW_Y + hy, hw, hh];
+    }
+    if (a.burstCued && !a.burstPassed) {
+      const [hx, , hw, hh] = WORM_BURST_HIT;
+      return [a.mx + hx, GROUND - hh, hw, hh];
+    }
+  }
   return null;
 }
 
@@ -280,27 +414,37 @@ function hitStampede() {
 }
 
 function attackerTiming(a) {
-  return a.kind === 'dino_b'
-    ? [DINO_B_WARN, DINO_B_LEAD, DINO_B_CLEAR]
-    : [DINO_A_WARN, DINO_A_LEAD, DINO_A_CLEAR];
+  if (a.kind === 'dino_b') return [DINO_B_WARN, DINO_B_LEAD, DINO_B_CLEAR];
+  if (a.kind === 'sandworm') return [WORM_WARN, WORM_LEAD, WORM_PASS];
+  return [DINO_A_WARN, DINO_A_LEAD, DINO_A_CLEAR];
 }
 
 // The attacker that should own the warning HUD / telegraph right now.
 function activeStampede() {
   const candidates = [];
   for (const a of attackers) {
+    if (a.kind === 'sandworm') {
+      if (!a.warned) continue;
+      if (!a.lungePassed) {
+        if (a.left > WORM_WARN + WORM_LEAD) continue;
+        candidates.push({ a, key: a.left, clear: WORM_PASS });
+      } else if (!a.burstPassed && !a.burstDone) {
+        candidates.push({ a, key: a.tBurst, clear: WORM_BURST_HOLD });
+      }
+      continue;
+    }
     if (a.kind !== 'dino_a' && a.kind !== 'dino_b') continue;
     if (!a.warned || a.passed) continue;
     const [warn, lead] = attackerTiming(a);
     if (a.left > warn + lead) continue;
-    candidates.push(a);
+    candidates.push({ a, key: a.left, clear: attackerTiming(a)[2] });
   }
   if (!candidates.length) return null;
-  const live = candidates.filter(a => a.left > -attackerTiming(a)[2]);
+  const live = candidates.filter(c => c.key > -c.clear);
   const pool = live.length ? live : candidates;
   let active = null;
-  for (const a of pool) if (!active || a.left < active.left) active = a;
-  return active;
+  for (const c of pool) if (!active || c.key < active.key) active = c;
+  return active.a;
 }
 
 function drawHighArc(active) {
@@ -336,15 +480,42 @@ function drawHighArc(active) {
   ctx.restore();
 }
 
-// Violet overhead arc: dashed while coiling behind, solid with downward ticks on the cue.
+function drawWormRings() {
+  for (const a of attackers) {
+    if (a.kind !== 'sandworm' || a.burstDone) continue;
+    if (a.burstCued && a.burstPassed) continue;
+    const cx = a.mx + WORM_BURST.w / 2;
+    if (cx < -70 || cx > width + 90) continue;
+    const cue = a.burstCued;
+    const k = Math.max(0, Math.min(1, (a.tBurst - WORM_BURST_LEAD) / WORM_BURST_WARN));
+    const radius = cue ? 12 : 12 + 22 * k;
+    const blink = !reducedMotion && (time * 12 | 0) % 2;
+    ctx.save();
+    ctx.strokeStyle = cue ? (blink ? '#ffd23f' : '#ff7a1f') : '#ffb028';
+    ctx.globalAlpha = cue ? 1 : 0.85;
+    ctx.lineWidth = cue ? 3.5 : 2.5;
+    ctx.setLineDash(cue ? [] : [8, 6]);
+    ctx.lineDashOffset = reducedMotion ? 0 : -time * 30;
+    ctx.beginPath();
+    ctx.ellipse(cx, GROUND - 2, radius, radius * 0.34, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// Amber ground lane / violet overhead arc / worm closing rings.
 function drawStampedeTelegraphs() {
+  drawWormRings();
   const active = activeStampede();
   if (!active) return;
   if (active.kind === 'dino_b') {
     drawHighArc(active);
     return;
   }
-  const cue = active.cued && !active.passed;
+  if (active.kind === 'sandworm' && active.lungePassed) return; // the burst uses the closing ring
+  const cue = active.kind === 'sandworm'
+    ? (active.cued && !active.lungePassed)
+    : (active.cued && !active.passed);
   ctx.save();
   ctx.strokeStyle = cue ? '#ffd23f' : '#ffb028';
   ctx.globalAlpha = cue ? 1 : 0.8;
@@ -432,8 +603,69 @@ function drawDinoB(a) {
   ctx.drawImage(img, frame * 360, 0, 360, 220, a.x, y, DINO_B_W, DINO_B_H);
 }
 
+function wormLungeArt(a) {
+  if (!a.warned) return null;
+  if (a.left > WORM_LEAD) return { name: 'desert_worm_lunge', frame: 0 };
+  const t = WORM_LEAD - a.left;
+  if (t >= WORM_LUNGE_END) return null;
+  if (t < 0.12) return { name: 'desert_worm_lunge', frame: 1 };
+  if (t < WORM_LUNGE_DIVE) return { name: 'desert_worm_lunge', frame: 2 };
+  return { name: 'desert_worm_lunge', frame: 3 };
+}
+
+function sandMoundArt(a) {
+  if (reducedMotion) return 1;
+  if (a.tBurst <= WORM_BURST_LEAD + 0.35) return 2;
+  if (a.tBurst <= WORM_BURST_LEAD + 1.05) return 1;
+  return 0;
+}
+
+function wormBurstArt(a) {
+  if (reducedMotion) return a.tBurst > -0.06 ? 2 : 3;
+  const e = WORM_BURST_LEAD - a.tBurst;
+  if (e < 0.08) return 0;
+  if (e < 0.18) return 1;
+  if (a.tBurst > -0.06) return 2;
+  return 3;
+}
+
+function drawSandworm(a) {
+  const lunge = wormLungeArt(a);
+  if (lunge) {
+    const img = IMG[lunge.name];
+    if (img && img.naturalWidth && a.x < width + WORM_LUNGE.w && a.x + WORM_LUNGE.w > -20) {
+      const bob = !reducedMotion && a.left > WORM_LEAD ? Math.abs(Math.sin(time * 10)) * 2 : 0;
+      const y = WORM_LUNGE_DRAW_Y - bob;
+      ctx.fillStyle = 'rgba(40,15,5,.3)';
+      ctx.beginPath();
+      ctx.ellipse(a.x + WORM_LUNGE.w * 0.5, GROUND + 1, WORM_LUNGE.w * 0.4, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(img, lunge.frame * 320, 0, 320, 180, a.x, y, WORM_LUNGE.w, WORM_LUNGE.h);
+    }
+  }
+  if (!a.burstCued && !a.burstDone) {
+    const mx = a.mx + (WORM_BURST.w - WORM_MOUND.w) / 2;
+    const img = IMG.desert_sand_mound;
+    if (img && img.naturalWidth && mx < width + WORM_MOUND.w && mx + WORM_MOUND.w > -20) {
+      const frame = sandMoundArt(a);
+      ctx.drawImage(img, frame * 128, 0, 128, 72, mx, WORM_MOUND_DRAW_Y, WORM_MOUND.w, WORM_MOUND.h);
+    }
+  }
+  if (a.burstCued && !a.burstDone) {
+    const img = IMG.desert_worm_burst;
+    if (img && img.naturalWidth && a.mx < width + WORM_BURST.w && a.mx + WORM_BURST.w > -20) {
+      const frame = wormBurstArt(a);
+      ctx.drawImage(img, frame * 240, 0, 240, 260, a.mx, WORM_BURST_DRAW_Y, WORM_BURST.w, WORM_BURST.h);
+    }
+  }
+}
+
 function drawStampede() {
   for (const a of attackers) {
+    if (a.kind === 'sandworm') {
+      drawSandworm(a);
+      continue;
+    }
     if (!a.warned) continue;
     if (a.kind === 'dino_a') drawDinoA(a);
     else if (a.kind === 'dino_b') drawDinoB(a);
@@ -445,9 +677,13 @@ function drawStampedeWarning() {
   const active = activeStampede();
   if (!active) return;
   const isB = active.kind === 'dino_b';
+  const isWorm = active.kind === 'sandworm';
+  const wormBurst = isWorm && active.lungePassed;
   const lead = isB ? DINO_B_LEAD : DINO_A_LEAD;
   const warn = isB ? DINO_B_WARN : DINO_A_WARN;
-  const cue = active.cued && !active.passed;
+  const cue = isWorm
+    ? (wormBurst ? active.burstCued && !active.burstPassed : active.cued && !active.lungePassed)
+    : (active.cued && !active.passed);
   const px = 8, py = 44, w = 212, h = 52;
   const blink = !reducedMotion && (time * 8 | 0) % 2;
 
@@ -460,7 +696,10 @@ function drawStampedeWarning() {
   if (cue) {
     const cueText = isB ? (y < 0 ? 'CUT JUMP!' : 'DUCK!') : 'JUMP!';
     drawText(cueText, px + w / 2, py + 35, cueText.length > 6 ? 23 : 27);
-    const pop = reducedMotion ? 1 : 1 + Math.sin(Math.min(1, (lead - active.left) / 0.15) * Math.PI) * 0.15;
+    const cueAge = isWorm
+      ? (wormBurst ? WORM_BURST_LEAD - active.tBurst : WORM_LEAD - active.left)
+      : lead - active.left;
+    const pop = reducedMotion ? 1 : 1 + Math.sin(Math.min(1, Math.max(0, cueAge) / 0.15) * Math.PI) * 0.15;
     ctx.save();
     ctx.translate(DINO_X + 150, 154);
     ctx.scale(pop, pop);
@@ -473,8 +712,19 @@ function drawStampedeWarning() {
     ctx.fillText(cueText, 0, 0);
     ctx.restore();
   } else {
-    drawText(isB ? '! HIGH POUNCE !' : '! LOW LUNGE !', px + w / 2, py + 21, 15);
-    const fill = Math.max(0, Math.min(1, 1 - (active.left - lead) / warn));
+    const label = isWorm
+      ? (wormBurst ? '! BURST AHEAD !' : '! SAND WORM !')
+      : (isB ? '! HIGH POUNCE !' : '! LOW LUNGE !');
+    drawText(label, px + w / 2, py + 21, 15);
+    let fill;
+    if (isWorm) {
+      fill = wormBurst
+        ? 1 - (active.tBurst - WORM_BURST_LEAD) / WORM_BURST_WARN
+        : 1 - (active.left - WORM_LEAD) / WORM_WARN;
+    } else {
+      fill = 1 - (active.left - lead) / warn;
+    }
+    fill = Math.max(0, Math.min(1, fill));
     fillRect('#3b2414', px + 14, py + 29, w - 28, 14);
     const barColor = isB
       ? (fill > 0.7 ? '#7b3fd1' : '#c77dff')

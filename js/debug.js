@@ -77,6 +77,8 @@ addEventListener('keydown', e => {
     playStampede('low_lunge');
   } else if (e.code === 'KeyN') {                      // Dino B High Pounce at once
     playStampede('high_pounce');
+  } else if (e.code === 'KeyW') {                      // Sand Worm Ground Burst at once
+    playStampede('sandtrap');
   } else if (e.code === 'KeyR') {                      // rare Double Predator Chase at once
     playStampede('double_chase');
   } else if (e.code === 'KeyY') {                      // cycle all desert stampede sequences
