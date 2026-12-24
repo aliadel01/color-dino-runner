@@ -61,6 +61,28 @@ const SEQUENCES = [
   ] },
 ];
 
+// The Crazy Escape: a rare, harder sequence. Kept out of the normal random pool.
+// Jump the jar, drop under the bird, stomp the cracked jars, bounce over the boulder, bounce on the awning.
+SEQUENCES.push({ name: 'escape', rare: true, steps: [
+  { at: 0,    type: 'jar_s' },
+  { at: 0.8,  type: 'bird' },
+  { at: 1.65, type: 'cracked' },
+  { at: 2.0,  type: 'boulder' },
+  { at: 2.95, type: 'awning' }, { at: 2.95, type: 'high' },
+] });
+const ESCAPE_EVERY = [3, 5];   // normal sequences before an escape: at least, at most
+let sinceEscape = 0;
+
+// Picks the next sequence: never the same one twice, and the escape only now and then.
+function nextSequence() {
+  const escape = SEQUENCES.find(s => s.rare);
+  const due = !storm.time && sinceEscape >= ESCAPE_EVERY[0] &&
+    (sinceEscape >= ESCAPE_EVERY[1] || Math.random() < 0.4);
+  if (due) return escape;
+  const others = SEQUENCES.filter(s => !s.rare && s !== lastSequence);
+  return others[Math.random() * others.length | 0];
+}
+
 // The awning is a trampoline, not an obstacle: it can never end the run.
 const AWNING_W = 116;            // drawn width
 const AWNING_TOP = 46;           // height of the cloth above the ground
@@ -76,15 +98,15 @@ function resetMarket() {
   lastSequence = null;
   awnings = [];
   bounced = false; rush = 0; lastHeight = 0;
+  sinceEscape = 0;
+  resetEscape();
 }
 
 // Places a whole sequence past the right edge. Called from spawn().
 function spawnSequence(sequence) {
-  if (!sequence) {
-    const others = SEQUENCES.filter(s => s !== lastSequence);    // never the same one twice
-    sequence = others[Math.random() * others.length | 0];
-  }
+  if (!sequence) sequence = nextSequence();
   lastSequence = sequence;
+  sinceEscape = sequence.rare ? 0 : sinceEscape + 1;
   const v = speed * Math.max(0.75, Math.min(1, width / 800));
   const stretch = storm.time ? stormLevel().gap : 1;              // more room during a storm
   let end = 0;
@@ -110,6 +132,10 @@ function spawnSequence(sequence) {
       addChickens(width + v * t * CROWD_DEPTH);   // they move with the houses
     } else if (type === 'bird') {
       obstacles.push({ bird: true, x: x - BIRD.w / 2, y: GROUND - 74, w: BIRD.w, hit: BIRD.hit });
+    } else if (type === 'cracked') {
+      obstacles.push(crackedJars(x));
+    } else if (type === 'boulder') {
+      obstacles.push(boulder(x));
     } else {
       obstacles.push(marketObstacle(type, x));
     }

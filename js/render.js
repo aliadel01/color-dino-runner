@@ -97,6 +97,8 @@ function drawGround(night) {
 function drawObstacles() {
   for (const o of obstacles) {
     if (o.rock) drawRock(o);
+    else if (o.cracked) drawCrackedJars(o);
+    else if (o.boulder) drawBoulder(o);
     else if (o.market) drawMarketObstacle(o);
     else if (o.dry) drawDryCactus(o);
     else drawSprite(o.bird ? 'bird' + ((time * 6 | 0) % 2) : o.kind, o.x, o.y);
@@ -177,6 +179,7 @@ function draw(showHitboxes) {
   drawObstacles();
   drawItems();
   drawBirdKill();
+  drawJarShards();
   drawDust();
   drawPersona();
   drawSpeedLines();

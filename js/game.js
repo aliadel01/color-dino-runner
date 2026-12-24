@@ -148,6 +148,7 @@ function step(dt) {
   updateCrowd(dt, scroll);
   updateObstacles(scroll);
   updateMarket();
+  updateEscape(dt, scroll);
   updateOstrich(dt, scroll);
   updateStomp(dt);
   if (hitSomething()) gameOver();

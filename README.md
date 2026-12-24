@@ -191,6 +191,8 @@ In the Old Market, obstacles come in ready-made sequences with a short rest betw
 | Hand cart | Jump |
 | Washing line | Duck |
 | Cloth awning | Jump onto it to bounce (optional) |
+| Cracked jars | Jump, hold duck and stomp them, or jump clean over |
+| Rolling boulder | Jump. It rolls faster than the road |
 
 ### Awning bounce
 
@@ -205,6 +207,20 @@ Jump and fall onto the awning to bounce higher than a normal jump. Five high coi
 | drop | small jar with cut jump coins, washing line, cage |
 | flyer | cart, pterodactyl, tall jar |
 | laundry | washing line, medium jar, washing line, cart |
+
+### The Crazy Escape
+
+A rare, harder sequence that only appears after 3 to 5 normal ones, never during a sandstorm.
+
+| Step | What to do |
+| --- | --- |
+| 1. Small jar | Jump |
+| 2. Low pterodactyl | Press duck in the air to drop, and keep holding to slide under. You can also stomp it |
+| 3. Cracked jars | Jump, then hold duck to stomp. You get three coins and a high bounce |
+| 4. Rolling boulder | Let the bounce carry you over it (release duck) |
+| 5. Awning | Jump onto it and collect the five high coins |
+
+Breaking jars does not count toward the Cactus Breaker achievement. The new pieces are in `js/escape.js`, and the sequence is in `js/market.js`. For testing, press 0 to play it at once.
 
 Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another.
 

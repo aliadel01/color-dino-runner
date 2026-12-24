@@ -34,7 +34,7 @@ function hitSomething() {
       x < o.x + hx + hw && x + w > o.x + hx && top < o.y + hy + hh && top + h > o.y + hy));
     if (!touching) continue;
     const cactusTop = o.y + Math.min(...o.hit.map(box => box[1]));
-    if ((o.dry || o.bird) && ducking && y < 0 && vy > 0 && feet <= cactusTop + STOMP_SLACK) (o.bird ? killBird : stomp)(o);
+    if ((o.dry || o.bird) && ducking && y < 0 && vy > 0 && feet <= cactusTop + STOMP_SLACK) (o.bird ? killBird : o.cracked ? smashJars : stomp)(o);
     else return true;
   }
   return false;
