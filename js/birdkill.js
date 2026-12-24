@@ -20,6 +20,7 @@ function killBird(bird) {
   fx.shake = 0.25;
   beep(220, 50, .2, 'square');
   beep(1400, 300, .18, 'sawtooth', .04);
+  birdStomped();
 }
 
 function updateBirdKill(dt, scroll) {

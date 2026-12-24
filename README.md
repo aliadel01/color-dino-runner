@@ -77,6 +77,8 @@ Pterodactyls can be stomped at all three heights. Jump, hold duck in the air and
 
 Hitting a pterodactyl from the side or from below still ends the run. A bird stomp does not count as a Perfect Dodge, does not reset your combo and does not count toward the Cactus Breaker achievement. With reduced motion, the screen does not shake.
 
+It does count toward the Bird Hunter achievement.
+
 ## Ground effects
 
 Small rocks crumble when the dinosaur runs over them, and dust flies when it lands. A fast landing, with duck held, throws more dust and shakes the screen lightly. These effects are only visual and never cause a collision. With reduced motion, there is no shake. For breaking pterodactyls, see Bird Stomp.
@@ -126,6 +128,21 @@ After 100 points, a mail ostrich visits from time to time. The road clears, it r
 If you miss, the ostrich shakes its head and leaves.
 
 The chili lets the dinosaur breathe fire for 8 seconds. The fire burns cacti and pterodactyls, but not volcanic rocks. The dinosaur glows red and blinks when the time is almost over. The ostrich never arrives during a sandstorm or a volcano.
+
+## Achievements
+
+Press A or the Awards button to open the achievements page. Opening it during a run pauses the game. There are six achievements with three medal levels each.
+
+| Achievement | Goal | Level 1 | Level 2 | Level 3 |
+| --- | --- | --- | --- | --- |
+| Dodge Master | Reach a Perfect Dodge combo | x3 | x5 | x10 |
+| Cactus Breaker | Break dry cacti, counted across runs | 5 | 25 | 75 |
+| Desert Runner | Score points in one run | 2,000 | 5,000 | 7,000 |
+| Storm Conqueror | Survive a sandstorm | Level 1 | Level 2 | Level 3 |
+| Volcano Tamer | Survive an eruption | Level 1 | Level 2 | Level 3 |
+| Bird Hunter | Stomp pterodactyls, counted across runs | 3 | 15 | 50 |
+
+Locked medals look different from unlocked ones. When you reach a new level, a notice with its medal appears for 2.5 seconds and a sound plays. Notices show one at a time. Your progress is saved in the browser.
 
 ## Score and difficulty
 

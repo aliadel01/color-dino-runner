@@ -1,4 +1,4 @@
-// Achievements page: five medals with three levels each.
+// Achievements page: six medals with three levels each.
 const ACH_KEY = 'desertRunAchievements';
 const ACHIEVEMENTS = [
   { id: 'dodge',   name: 'Dodge Master',    goal: n => `Perfect Dodge combo x${n}`,     levels: [3, 5, 10] },
@@ -6,6 +6,7 @@ const ACHIEVEMENTS = [
   { id: 'runner',  name: 'Desert Runner',   goal: n => `Score ${n} in one run`,         levels: [2000, 5000, 7000] },
   { id: 'storm',   name: 'Storm Conqueror', goal: n => `Survive a level ${n} sandstorm`, levels: [1, 2, 3] },
   { id: 'volcano', name: 'Volcano Tamer',   goal: n => `Survive a level ${n} eruption`, levels: [1, 2, 3] },
+  { id: 'bird',    name: 'Bird Hunter',     goal: n => `Stomp ${n} pterodactyls in total`, levels: [3, 15, 50] },
 ];
 const medal = (a, level) => `assets/medals/${a.id}-${level}.png`;
 
@@ -37,6 +38,8 @@ function achieve(id, value) {
 }
 
 const cactiBroken = count => achieve('cactus', (progress.cactus || 0) + count);
+// Call once for each stomped pterodactyl.
+const birdStomped = () => achieve('bird', (progress.bird || 0) + 1);
 
 // Unlock notices wait in line so they never overlap.
 const toasts = [];
