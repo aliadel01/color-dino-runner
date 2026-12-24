@@ -30,6 +30,7 @@ function reset() {
   resetTutorial();
   resetWorld();
   resetMarket();
+  resetCrowd();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;
@@ -144,6 +145,7 @@ function step(dt) {
   updateDust(dt, scroll);
   updateDino(dt);
   updateAwnings(dt, scroll);
+  updateCrowd(dt, scroll);
   updateObstacles(scroll);
   updateMarket();
   updateOstrich(dt, scroll);

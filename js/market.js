@@ -14,7 +14,8 @@ const SEQUENCE_REST = 1.2;   // seconds of empty road between two sequences
 
 // at = seconds of travel after the sequence starts, so it stays fair at any speed.
 // type: a market obstacle, 'bird' (low flyer), 'awning', 'arc' (coins over a jump),
-// 'cut' (cut jump coins) or 'high' (coins that only an awning bounce can reach).
+// 'cut' (cut jump coins), 'high' (coins that only an awning bounce can reach)
+// or 'chickens' (scenery only, see crowd.js).
 // After an awning, leave 1.6 seconds before the next obstacle so the dino can land.
 // Keep at least 0.85 seconds between two obstacles.
 const SEQUENCES = [
@@ -22,6 +23,7 @@ const SEQUENCES = [
     { at: 0,    type: 'cage' },
     { at: 0.95, type: 'clothesline' },
     { at: 1.95, type: 'awning' }, { at: 1.95, type: 'high' },
+    { at: 2.9,  type: 'chickens' },
     { at: 3.65, type: 'cart' },
   ] },
   { name: 'trampoline', steps: [
@@ -104,6 +106,8 @@ function spawnSequence(sequence) {
       for (const [s, up] of [[0.2, 193], [0.29, 208], [0.37, 214], [0.45, 208], [0.54, 193]]) {
         items.push({ type: 'coin', x: x + v * s, y: GROUND - up });
       }
+    } else if (type === 'chickens') {
+      addChickens(width + v * t * CROWD_DEPTH);   // they move with the houses
     } else if (type === 'bird') {
       obstacles.push({ bird: true, x: x - BIRD.w / 2, y: GROUND - 74, w: BIRD.w, hit: BIRD.hit });
     } else {

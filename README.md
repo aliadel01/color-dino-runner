@@ -198,7 +198,7 @@ Jump and fall onto the awning to bounce higher than a normal jump. Five high coi
 
 | Sequence | Order |
 | --- | --- |
-| arcade | cage, washing line, awning and high coins, cart |
+| arcade | cage, washing line, awning and high coins, chickens, cart |
 | trampoline | small jar, awning and high coins, washing line, medium jar |
 | rush | cage, washing line, cart |
 | potter | small jar, medium jar, washing line, tall jar |
@@ -207,6 +207,21 @@ Jump and fall onto the awning to bounce higher than a normal jump. Five high coi
 | laundry | washing line, medium jar, washing line, cart |
 
 Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another.
+
+## Market life
+
+Life goes on back by the houses, not on the road. It is all scenery with no hitbox, and it moves at the same speed as the houses.
+
+| Who | What happens |
+| --- | --- |
+| Chickens | Run along the houses when you get close, then fall behind |
+| Vendor | Stands there. Sometimes fruit falls off the stall |
+| Townspeople | Cheer silently after a Perfect Dodge or an awning bounce |
+| Gathering | Sometimes 5 to 7 people stand together around a vendor |
+
+People are silent. The chickens cluck: the game plays `assets/sounds/chicken.mp3` if the file is there, and a made-up cluck if it is not.
+
+The code is in `js/crowd.js`. With reduced motion, people do not hop.
 
 ## Effects and comfort
 

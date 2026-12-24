@@ -170,6 +170,7 @@ function draw(showHitboxes) {
     drawGround(night);
   }
   drawMarket(night);
+  drawCrowd();
   drawGate();
   drawAwnings();
   drawEffects();
