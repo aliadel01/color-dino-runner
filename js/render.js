@@ -145,9 +145,7 @@ function drawHitboxes() {
   for (const o of obstacles) {
     for (const [x, y, w, h] of o.hit) ctx.strokeRect(o.x + x, o.y + y, w, h);
   }
-  for (const c of chasers) {
-    ctx.strokeRect(c.x + VENDOR_HIT[0], GROUND - VENDOR_H + VENDOR_HIT[1], VENDOR_HIT[2], VENDOR_HIT[3]);
-  }
+  for (const c of chasers) ctx.strokeRect(...chaserBox(c));
 }
 
 function shakeScreen() {

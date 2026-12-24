@@ -44,5 +44,10 @@ addEventListener('keydown', e => {
     awnings = []; resetCrowd();
     Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
     spawnSequence(SEQUENCES.find(s => s.name === 'chase'));
+  } else if (e.code === 'KeyC') {                      // the horse cart chase at once
+    cleanRun();
+    awnings = []; resetCrowd();
+    Object.assign(world, { phase: 'market', mix: 1, gateX: 0 });
+    spawnSequence(SEQUENCES.find(s => s.name === 'gallop'));
   } else if (e.code === 'Digit8') dodge.bonus += (450 - score() % 1000 + 1000) % 1000;   // jump to night
 });

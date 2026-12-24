@@ -35,6 +35,7 @@ const IMAGE_FILES = {
   market_fruit: 'assets/market/fruit.png',
   market_cage: 'assets/market/cage.png',
   market_cart: 'assets/market/cart.png',
+  market_horse_cart: 'assets/market/horse_cart.png',
   market_clothesline: 'assets/market/clothesline.png',
   far: 'assets/far.png',
   near: 'assets/near.png',

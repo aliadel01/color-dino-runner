@@ -15,7 +15,7 @@ const SEQUENCE_REST = 1.2;   // seconds of empty road between two sequences
 // at = seconds of travel after the sequence starts, so it stays fair at any speed.
 // type: a market obstacle, 'bird' (low flyer), 'awning', 'arc' (coins over a jump),
 // 'cut' (cut jump coins), 'high' (coins that only an awning bounce can reach),
-// 'vendor' (the vendor chasing from behind, see vendor.js)
+// 'vendor' or 'horse_cart' (chasers from behind, see vendor.js)
 // or 'chickens' (scenery only, see crowd.js).
 // After an awning, leave 1.6 seconds before the next obstacle so the dino can land.
 // Keep at least 0.85 seconds between two obstacles.
@@ -70,6 +70,17 @@ const SEQUENCES = [
     { at: 0,    type: 'cage' },
     { at: 1.8,  type: 'vendor' },
     { at: 3.1,  type: 'cart' },
+  ] },
+  { name: 'gallop', steps: [
+    { at: 0,    type: 'jar_s' },
+    { at: 1.75, type: 'horse_cart' },
+    { at: 3.35, type: 'clothesline' },
+    { at: 4.3,  type: 'jar_m' }, { at: 4.3, type: 'arc' },
+  ] },
+  { name: 'stampede', steps: [
+    { at: 0,    type: 'cage' },
+    { at: 1.85, type: 'horse_cart' },
+    { at: 3.55, type: 'cart' }, { at: 3.55, type: 'arc' },
   ] },
 ];
 
@@ -150,6 +161,8 @@ function spawnSequence(sequence) {
       obstacles.push({ bird: true, x: x - BIRD.w / 2, y: GROUND - 74, w: BIRD.w, hit: BIRD.hit });
     } else if (type === 'vendor') {
       sendVendor(x);
+    } else if (type === 'horse_cart') {
+      sendHorseCart(x);
     } else if (type === 'cracked') {
       obstacles.push(crackedJars(x));
     } else if (type === 'boulder') {
