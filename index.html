@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Desert Run</title>
 <meta name="claude:search" content="Desert Run is a pixel art endless runner in a desert, similar to the offline dinosaur game. The player jumps over cacti and ducks under pterodactyls using the keyboard or touch buttons, chasing a high score.">
+<meta name="theme-color" content="#f3d9a4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Desert Run">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main>
 <canvas id="c" aria-label="Desert Run game"></canvas>
 <div class="pad"><button id="duck">Duck</button><button id="pause" class="pause">Pause</button><button id="achievements" class="pause">Awards</button><button id="missions" class="pause">Missions</button><button id="jump">Jump</button></div>
-<p><button id="tutorial" style="padding:8px 16px;font-size:14px">Tutorial: skip or replay</button> <button id="mute" style="padding:8px 16px;font-size:14px">Sound: on</button></p>
+<p><button id="tutorial" style="padding:8px 16px;font-size:14px">Tutorial: skip or replay</button> <button id="mute" style="padding:8px 16px;font-size:14px">Sound: on</button> <button id="install" hidden style="padding:8px 16px;font-size:14px">Install app</button></p>
 <p>Space or ↑ jumps, ↓ ducks, P pauses, A opens achievements, T tutorial, S sound</p>
 <p class="note">Anonymous stats: runs send their score, how they ended and a random device ID stored in this browser. No personal data.</p>
 </main>
@@ -43,5 +51,6 @@
 <script src="js/game.js"></script>
 <script src="js/render.js"></script>
 <script src="js/main.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

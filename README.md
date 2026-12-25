@@ -319,3 +319,14 @@ The code is in `js/crowd.js`. With reduced motion, people do not hop.
 ## Analytics
 
 Each crash (and a run left mid-game) sends one anonymous row to Supabase: score, cause, world, active play time, continues used, a random run id and a random device id kept in the browser. No personal data is sent. Tracking is off while the placeholders in `js/analytics.js` are unchanged, and nothing is sent from localhost. Setup, cause names and analysis queries are in `docs/analytics.md`; the table and view are in `supabase/schema.sql`.
+
+## Install as an app
+
+Desert Run is a Progressive Web App (PWA), so it can be installed from the browser and opened offline.
+
+- **Chrome / Edge / Android:** click the **Install app** button on the page when it appears, or use the install icon in the address bar / browser menu ("Install app" or "Add to Home Screen").
+- **iPhone / iPad (Safari):** tap **Install app** for instructions, or Share -> "Add to Home Screen".
+- Once installed it opens in its own window without browser controls. The service worker caches the game shell on first visit and caches each image and script as the game loads it, so after the first visit it works without a connection.
+- When deploying changes to existing files, bump `CACHE` in `sw.js` (`desert-run-v1` -> `desert-run-v2`) so installed copies refresh their cached files.
+
+The manifest is `manifest.json`, the service worker is `sw.js`, install logic is in `js/pwa.js`, and the icons are in `icons/`. Icons are masked with a pixel T-Rex on the game's desert palette; the maskable icon keeps the dino inside the safe zone.
