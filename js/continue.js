@@ -8,6 +8,10 @@ let continueCount = 0;                 // revives used in the current run
 let grace = 0, clearTime = 0;
 let overK = 1;                         // overlay scale, set by drawOverlay() for hit testing
 
+// Game-over buttons in card-local coords (scaled by overK, origin at width/2, 110).
+const OVER_CONTINUE_BTN = { x: -168, y: 16, w: 160, h: 34 };
+const OVER_RESTART_BTN = { x: 8, y: 16, w: 160, h: 34 };
+
 function resetContinue() {
   continueCount = 0; grace = 0; clearTime = 0;
 }
@@ -60,17 +64,13 @@ function continueRun() {
   beep(660, 990, .14, 'triangle', .1);
 }
 
-function continueOrRestart() {
-  if (canContinue()) continueRun();
-  else restartRun();
-}
+const inOverButton = (r, lx, ly) => lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h;
 
-// Canvas hit test for the two rows on the game-over card (logical canvas coords).
+// Canvas hit test for the two buttons on the game-over card (logical canvas coords).
 function overAction(x, y) {
   if (state !== 'over' || time - deadAt < RETRY_DELAY) return false;
   const lx = (x - width / 2) / overK, ly = (y - 110) / overK;
-  if (Math.abs(lx) > 180) return false;
-  if (ly >= -6 && ly <= 16 && canContinue()) { continueRun(); return true; }
-  if (ly >= 20 && ly <= 44) { restartRun(); return true; }
+  if (inOverButton(OVER_CONTINUE_BTN, lx, ly) && canContinue()) { continueRun(); return true; }
+  if (inOverButton(OVER_RESTART_BTN, lx, ly)) { restartRun(); return true; }
   return false;
 }

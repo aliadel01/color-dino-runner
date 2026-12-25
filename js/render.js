@@ -129,18 +129,28 @@ function drawOverlay() {
   ctx.translate(width / 2, 110);
   ctx.scale(k, k);
   if (state === 'over') {
-    fillRect('rgba(255,246,227,.92)', -180, -72, 360, 144);
-    drawText('Game over', 0, -42, 26);
-    drawText('Score ' + score() + continuedTag(), 0, -18, 14);
+    fillRect('rgba(255,246,227,.92)', -180, -72, 360, 140);
+    drawText('Game over', 0, -44, 26);
+    drawText('Score ' + score() + continuedTag(), 0, -20, 14);
     const cost = continueCost();
-    if (continueCount < CONTINUE_COSTS.length) {
+    const hasContinues = continueCount < CONTINUE_COSTS.length;
+    if (hasContinues) {
       drawText(canContinue()
-        ? 'SPACE: CONTINUE - ' + cost + ' COINS (HAVE ' + loot.coins + ')'
-        : 'NEED ' + cost + ' COINS TO CONTINUE (HAVE ' + loot.coins + ')', 0, 10, 12);
+        ? 'CONTINUE FOR ' + cost + ' COINS (HAVE ' + loot.coins + ')'
+        : 'NEED ' + cost + ' COINS TO CONTINUE (HAVE ' + loot.coins + ')', 0, 2, 12);
     } else {
-      drawText('NO CONTINUES LEFT', 0, 10, 12);
+      drawText('NO CONTINUES LEFT', 0, 2, 12);
     }
-    drawText('R: RESTART', 0, 36, 13);
+    const drawButton = (r, label, active) => {
+      fillRect(active ? '#b4532a' : '#d9c7a8', r.x, r.y, r.w, r.h);
+      fillRect(active ? '#7a3014' : '#b8a587', r.x, r.y + r.h - 4, r.w, 4);
+      ctx.font = 'bold 13px ui-monospace,Consolas,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = active ? '#fff6e3' : '#7d6a55';
+      ctx.fillText(label, r.x + r.w / 2, r.y + 22);
+    };
+    drawButton(OVER_CONTINUE_BTN, hasContinues ? 'CONTINUE - ' + cost : 'CONTINUE', canContinue());
+    drawButton(OVER_RESTART_BTN, 'NO - RESTART', true);
   } else {
     const [title, subtitle, action] = {
       ready: ['DESERT RUN', 'Jump the cacti, duck the flyers', 'start'],

@@ -43,12 +43,8 @@ function jump() {
   unlockAudio();
   if (achievementsOpen) { closeAchievements(); return; }
   if (state === 'pause') { state = 'run'; return; }
+  if (state === 'over') return;   // continue/restart only from the game-over buttons
   if (state !== 'run') {
-    if (state === 'over') {
-      if (time - deadAt < RETRY_DELAY) return;
-      continueOrRestart();
-      return;
-    }
     reset();
     state = 'run';
     return;
