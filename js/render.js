@@ -164,20 +164,6 @@ function drawOverlay() {
   ctx.restore();
 }
 
-function drawHitboxes() {
-  ctx.strokeStyle = '#f0f';
-  ctx.lineWidth = 1;
-  for (const box of dinoBoxes()) ctx.strokeRect(...box);
-  for (const o of obstacles) {
-    for (const [x, y, w, h] of o.hit) ctx.strokeRect(o.x + x, o.y + y, w, h);
-  }
-  for (const c of chasers) ctx.strokeRect(...chaserBox(c));
-  for (const a of attackers) {
-    const box = stampedeBox(a);
-    if (box) ctx.strokeRect(...box);
-  }
-}
-
 function shakeScreen() {
   const shaking = !reducedMotion && state === 'over' && time - deadAt < 0.3;
   const rumbling = !reducedMotion && state === 'run' && eventShake() > 0;
@@ -188,7 +174,7 @@ function shakeScreen() {
     : !reducedMotion && state === 'run' && fx.shake > 0 ? 'translateY(' + (Math.random() * 4 - 2) + 'px)' : '';
 }
 
-function draw(showHitboxes) {
+function draw() {
   const phase = score() % 1000;
   // Night fades in from 450 to 550 and out from 850 to 950.
   const night = Math.max(0, Math.min(1, (phase - 450) / 100, (950 - phase) / 100));
@@ -240,5 +226,4 @@ function draw(showHitboxes) {
   drawApexBanner();
   drawTutorial();
   drawOverlay();
-  if (showHitboxes) drawHitboxes();
 }

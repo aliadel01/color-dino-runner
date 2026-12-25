@@ -76,7 +76,7 @@ const STAMPEDE_SEQUENCES = [
 ];
 
 // phase: '' | 'clear' | 'run'. wait counts down in the desert before the road is cleared.
-const stampede = { phase: '', wait: 0, sinceDouble: 0, last: '', seq: null, rumble: 0, apex: null, forcePath: null };
+const stampede = { phase: '', wait: 0, sinceDouble: 0, last: '', seq: null, rumble: 0, apex: null };
 let attackers = [];
 
 const stampedeBusy = () => stampede.phase !== '';
@@ -85,7 +85,7 @@ function resetStampede() {
   attackers = [];
   Object.assign(stampede, {
     phase: '', wait: STAMPEDE_WAIT[0] + Math.random() * (STAMPEDE_WAIT[1] - STAMPEDE_WAIT[0]),
-    sinceDouble: 0, last: '', seq: null, rumble: 0, apex: null, forcePath: null,
+    sinceDouble: 0, last: '', seq: null, rumble: 0, apex: null,
   });
 }
 
@@ -138,14 +138,14 @@ function makeAttacker(step) {
       kind: 'scorpion', left: step.at,
       x: SC_HOLD_X + stampedeScrollSpeed() * (step.at - SC_WARN - SC_LEAD),
       warned: false, cued: false, swept: false, skitter: false,
-      path: stampede.forcePath || (Math.random() < 0.5 ? 'low' : 'high'),
+      path: Math.random() < 0.5 ? 'low' : 'high',
       done: false,
     };
   }
   return null;
 }
 
-// Starts one stampede immediately (also used by the debug keys).
+// Starts one stampede sequence.
 function spawnStampede(seq) {
   if (!seq) return;
   stampede.phase = 'run';
@@ -449,7 +449,7 @@ function updateStampede(dt, scroll) {
   if (!attackers.length) finishStampedeRun();
 }
 
-// Hitbox of an attacker while its danger is active, or null. Also used by the debug hitbox view.
+// Hitbox of an attacker while its danger is active, or null.
 function stampedeBox(a) {
   if (a.kind === 'dino_a') {
     if (!a.cued || a.passed) return null;

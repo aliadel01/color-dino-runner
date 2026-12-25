@@ -24,7 +24,7 @@ const SKY = [
 ];
 
 // Event levels: each event in a run uses the next row. The last row repeats.
-const START_LEVEL = 0;   // set to 2 to test level 3 right away
+const START_LEVEL = 0;   // event level offset (0 = every run starts at level 1)
 // full: seconds of thick sand, gap: obstacle spacing, haze: sand opacity, react: seconds of clear view
 const STORM_LEVELS = [
   { full: 7,  gap: 1.25, haze: 0.88, react: 0.68 },

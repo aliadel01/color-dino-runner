@@ -59,7 +59,7 @@ function sendHorseCart(centre) {
   sendChaser('horse_cart', centre);
 }
 
-// Hitbox of a chaser in screen coordinates, also used by the debug hitbox view.
+// Hitbox of a chaser in screen coordinates.
 function chaserBox(c) {
   const k = CHASER_KINDS[c.kind], [hx, hy, hw, hh] = k.hit;
   return [c.x + hx, GROUND - k.h + hy, hw, hh];

@@ -1,28 +1,16 @@
 // Worlds: 1 = desert, 2 = old market. Handles the switch and draws the market.
-const MARKET_SCORE = 5000;          // TEST value: set to 2000 before release
+const MARKET_SCORE = 2000;       // score at which the Old Market can open
 const MARKET_CALM = 2.5;         // seconds with no obstacles after entering the market
-// Testing: ?world=2 starts in the market, ?gate=1 starts just before the gate.
-const params = new URLSearchParams(location.search);
-const TEST_MARKET = params.get('world') === '2', TEST_GATE = params.has('gate');
-const TEST_RUN = TEST_MARKET || TEST_GATE;   // no high score or runner medals
 
 // phase: desert | clear | gate | market.  mix: 0 = desert look, 1 = market look
 const world = { phase: 'desert', mix: 0, gateX: 0, message: 0 };
 
 function resetWorld() {
-  Object.assign(world, { phase: TEST_MARKET ? 'market' : 'desert', mix: TEST_MARKET ? 1 : 0, gateX: 0, message: 0 });
-  if (TEST_MARKET) nextSpawn = 620 * MARKET_CALM;
-  if (!TEST_RUN) return;
-  const start = TEST_MARKET ? MARKET_SCORE : Math.max(0, MARKET_SCORE - 80);
-  distance = start * 25;
-  milestone = Math.floor(start / 100);
-  speed = 620;
-  tut.on = false;
+  Object.assign(world, { phase: 'desert', mix: 0, gateX: 0, message: 0 });
 }
 
 // The market waits until level 3 of both events is survived.
-const marketDue = () => score() >= MARKET_SCORE &&
-  (TEST_GATE || (storm.level >= 3 && volcano.level >= 3));
+const marketDue = () => score() >= MARKET_SCORE && storm.level >= 3 && volcano.level >= 3;
 
 // No obstacles from the moment the road starts clearing until the gate is passed.
 const worldClearing = () => world.phase === 'clear' || world.phase === 'gate';

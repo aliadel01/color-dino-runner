@@ -102,7 +102,7 @@ function gameOver() {
   state = 'over';
   deadAt = time;
   sounds.crash();
-  if (!TEST_RUN && score() > best) { best = score(); saveBest(); }
+  if (score() > best) { best = score(); saveBest(); }
 }
 
 function updateDust(dt, scroll) {
@@ -162,7 +162,7 @@ function step(dt) {
   if (grace <= 0 && (hitSomething() || hitVendor() || hitStampede())) gameOver();
   else {
     updateDodge(dt);
-    if (!TEST_RUN) achieve('runner', score());
+    achieve('runner', score());
     updatePersona(dt);
     updateLoot(dt, scroll);
     updateEffects(dt, scroll);

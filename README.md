@@ -14,7 +14,6 @@ Desert Run is a pixel art endless runner. Run as far as you can, avoid obstacles
 | Open or close achievements | A | Awards button |
 | Sound on or off | S | Sound button |
 | Skip or replay the tutorial | T | Tutorial button |
-| Show hitboxes | H | Not available |
 
 Pressing duck in the air makes you fall faster.
 
@@ -158,7 +157,7 @@ The first stampede of a run is always a single Low Lunge. Later normal stampedes
 
 After 3 to 5 normal stampedes, the rare `double_chase` can arrive: Dinosaur A, then Dinosaur B right behind it, then Dinosaur A again. Jump on the first A cue, press duck on the B cue just after the first lunge clears (cut jump + hold duck), then release duck and jump on the last A cue. Surviving gives +150 points, an `APEX SURVIVOR!` banner and a short zoom/shake.
 
-Stampedes never start during a sandstorm, volcano, mail ostrich visit or while the market gate is coming, and those events never start during a stampede. With reduced motion, the warning does not blink, the cue does not pulse, the banner does not pop, there is no zoom or shake, predators hold one animation frame and there is no dust burst. The sprites are `assets/desert/dino_a_run.png`, `dino_a_roar.png`, `dino_a_lunge.png`, `dino_b_run.png`, `dino_b_crouch.png`, `dino_b_pounce.png`, `worm_lunge.png`, `worm_burst.png`, `sand_mound.png`, `scorpion_scuttle.png`, `scorpion_low.png` and `scorpion_high.png`; the code is in `js/stampede.js`. For testing, press B to play a Low Lunge, N to play a High Pounce, W to play the Sand Worm, U to play a Scorpion Tail Strike, R to play the Double Predator Chase, or Y to cycle the desert stampede sequences.
+Stampedes never start during a sandstorm, volcano, mail ostrich visit or while the market gate is coming, and those events never start during a stampede. With reduced motion, the warning does not blink, the cue does not pulse, the banner does not pop, there is no zoom or shake, predators hold one animation frame and there is no dust burst. The sprites are `assets/desert/dino_a_run.png`, `dino_a_roar.png`, `dino_a_lunge.png`, `dino_b_run.png`, `dino_b_crouch.png`, `dino_b_pounce.png`, `worm_lunge.png`, `worm_burst.png`, `sand_mound.png`, `scorpion_scuttle.png`, `scorpion_low.png` and `scorpion_high.png`; the code is in `js/stampede.js`.
 
 ## Achievements
 
@@ -209,7 +208,7 @@ The run starts in the desert. At the market score, the road clears, a gate arriv
 | Sandstorm | Yes | Yes |
 | Volcano | Yes | No |
 
-The market score and the calm time are `MARKET_SCORE` and `MARKET_CALM` in `js/world.js`. `MARKET_SCORE` is set low for testing; use 2000 for release. For testing, add `?world=2` to the address to start in the market, or `?gate=1` to start just before the gate.
+The market score and the calm time are `MARKET_SCORE` and `MARKET_CALM` in `js/world.js`.
 
 ## Market obstacles and sequences
 
@@ -288,9 +287,9 @@ A rare, harder sequence that only appears after 3 to 5 normal ones, never during
 
 **Reward:** survive all five steps with all 8 coins and you get +100 points and a CRAZY ESCAPE! banner that shows how many of the 8 coins you collected (3 from the jars, 5 above the awning). With fewer coins, an ALMOST! banner shows your count and there is no bonus. The view zooms and shakes briefly, with a smaller hit when you stomp the jars. With reduced motion, there is no zoom or shake. The code is in `js/reward.js`.
 
-Breaking jars does not count toward the Cactus Breaker achievement. The new pieces are in `js/escape.js`, and the sequence is in `js/market.js`. For testing, press 0 to play it at once.
+Breaking jars does not count toward the Cactus Breaker achievement. The new pieces are in `js/escape.js`, and the sequence is in `js/market.js`.
 
-Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises. For testing, press 9 to play the sequences one after another, V to play the vendor chase at once, C to play the horse cart chase at once, G to play the ground collapse sequence at once, or X to play a crazy mixed sequence at once.
+Sequences are data in `js/market.js`. Each step has a time in seconds, so the gaps stay fair as the speed rises.
 
 ## Market life
 

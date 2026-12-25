@@ -22,9 +22,7 @@ function resetMissionRun() {
 const missionEvent = kind => { runCount[kind]++; };
 resetMissionRun();
 
-// Testing: ?day=2026-12-31
-const missionDay = () => new URLSearchParams(location.search).get('day') ||
-  new Date().toLocaleDateString('en-CA');   // local date, YYYY-MM-DD
+const missionDay = () => new Date().toLocaleDateString('en-CA');   // local date, YYYY-MM-DD
 
 function pickMissions(day) {
   let seed = [...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -56,7 +54,6 @@ function refreshDay() {
 // Called every game step.
 function updateMissions() {
   refreshDay();
-  if (TEST_RUN) return;
   for (const m of daily.list) {
     if (daily.done.includes(m.id) || m.count() < m.goal) continue;
     daily.done.push(m.id);

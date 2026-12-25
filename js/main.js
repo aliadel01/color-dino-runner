@@ -1,5 +1,4 @@
 // Wires input to the game and runs the loop.
-let showHitboxes = false;
 
 addEventListener('keydown', e => {
   if (e.code === 'KeyM') { if (!e.repeat) toggleMissions(); return; }
@@ -13,7 +12,6 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyA') { if (!e.repeat) toggleAchievements(); }
   else if (e.code === 'KeyT') { if (!e.repeat) toggleTutorial(); }
   else if (e.code === 'KeyS') { if (!e.repeat) pressMute(); }
-  else if (e.code === 'KeyH') showHitboxes = !showHitboxes;
   else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
 });
 addEventListener('keyup', e => { if (e.code === 'ArrowDown') ducking = false; });
@@ -57,7 +55,7 @@ function loop(now) {
     if (state === 'run') (tut.on ? tutorialStep : step)(STEP);
     pending -= STEP;
   }
-  draw(showHitboxes);
+  draw();
   requestAnimationFrame(loop);
 }
 
