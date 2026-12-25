@@ -315,3 +315,7 @@ The code is in `js/crowd.js`. With reduced motion, people do not hop.
 - If your device asks for reduced motion, the shake and the rising movement are off.
 - The game pauses when the window loses focus.
 - Works on desktop and mobile.
+
+## Analytics
+
+Each crash (and a run left mid-game) sends one anonymous row to Supabase: score, cause, world, active play time, continues used, a random run id and a random device id kept in the browser. No personal data is sent. Tracking is off while the placeholders in `js/analytics.js` are unchanged, and nothing is sent from localhost. Setup, cause names and analysis queries are in `docs/analytics.md`; the table and view are in `supabase/schema.sql`.

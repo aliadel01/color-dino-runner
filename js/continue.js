@@ -58,6 +58,8 @@ function continueRun() {
 
   y = 0; vy = 0; ducking = false; jumpBuffer = 0;
   nextSpawn = speed * CONTINUE_CLEAR + 220;
+  // Time spent on the game-over card is not play time.
+  runStartedAt += time - deadAt;
 
   state = 'run';
   beep(440, 660, .12, 'triangle');

@@ -5,6 +5,8 @@ let time = 0, deadAt = 0;
 let y, vy, ducking = false, jumpBuffer;
 let obstacles, dust, distance, speed, nextSpawn, milestone, flash;
 let best = loadBest();
+let deathCause = 'unknown';   // reported to analytics in gameOver()
+let runStartedAt = 0;         // value of time when the current run began
 
 function loadBest() {
   try { return +localStorage.getItem(BEST_KEY) || 0; } catch (e) { return 0; }
@@ -19,6 +21,9 @@ function reset() {
   obstacles = []; dust = [];
   distance = 0; speed = START_SPEED; nextSpawn = 500;
   milestone = 0; flash = 0;
+  deathCause = 'unknown';
+  runStartedAt = time;
+  newRunId();                 // fresh run id; Continue does not call reset()
   resetDodge();
   resetLoot();
   resetStorm();
@@ -98,11 +103,35 @@ function collides() {
     x < o.x + hx + hw && x + w > o.x + hx && top < o.y + hy + hh && top + h > o.y + hy)));
 }
 
+// Short label for analytics: what kind of obstacle ended the run.
+function obstacleCause(o) {
+  if (o.rock) return o.fly ? 'volcano_rock_fly' : 'volcano_rock';
+  if (o.cracked) return 'cracked_jars';
+  if (o.boulder) return 'boulder';
+  if (o.collapse) return 'ground_hole';
+  if (o.market) return 'market_' + o.market;
+  if (o.bird) return 'pterodactyl';
+  if (o.kind) return (o.dry ? 'dry_' : '') + o.kind;
+  return 'unknown';
+}
+
+function runPayload(cause) {
+  return {
+    runId: currentRunId,
+    score: score(),
+    cause,
+    world: world.phase === 'market' ? 2 : 1,
+    durationS: time - runStartedAt,
+    continues: continueCount,
+  };
+}
+
 function gameOver() {
   state = 'over';
   deadAt = time;
   sounds.crash();
   if (score() > best) { best = score(); saveBest(); }
+  trackRun(runPayload(deathCause));
 }
 
 function updateDust(dt, scroll) {

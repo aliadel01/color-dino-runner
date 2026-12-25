@@ -41,9 +41,9 @@ function hitSomething() {
     }
     if (!touching) continue;
     // Volcano rocks are never smashable, even the flying ones that use bird flight timing.
-    if (o.rock) return true;
+    if (o.rock) { deathCause = obstacleCause(o); return true; }
     if ((o.dry || o.bird || o.breakable) && ducking && y < 0 && vy > 0 && fromAbove) (o.bird ? killBird : o.cracked || o.breakable ? smashJars : stomp)(o);
-    else return true;
+    else { deathCause = obstacleCause(o); return true; }
   }
   return false;
 }

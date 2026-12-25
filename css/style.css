@@ -10,6 +10,7 @@ button{flex:1;padding:22px 0;font:bold 20px ui-monospace,Consolas,monospace;back
 button:active{transform:translateY(3px);border-bottom-width:2px}
 button:focus-visible{outline:3px solid var(--ink)}
 p{text-align:center;font-size:13px}
+p.note{font-size:11px;opacity:.75;margin:4px 0 0}
 .pad .pause{flex:.6}
 .game-page{position:fixed;inset:0;z-index:5;overflow-y:auto;background:var(--page);padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));user-select:text}
 .game-page[hidden]{display:none}

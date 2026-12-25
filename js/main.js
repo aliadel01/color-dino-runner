@@ -18,6 +18,10 @@ addEventListener('keyup', e => { if (e.code === 'ArrowDown') ducking = false; })
 addEventListener('blur', () => { ducking = false; if (state === 'run') state = 'pause'; });
 addEventListener('touchend', unlockAudio);
 addEventListener('resize', resize);
+// A run left alive when the tab is closed or reloaded still counts.
+addEventListener('pagehide', () => {
+  if (state === 'run' || state === 'pause') trackRun(runPayload('abandoned'));
+});
 
 const jumpButton = document.getElementById('jump');
 const duckButton = document.getElementById('duck');

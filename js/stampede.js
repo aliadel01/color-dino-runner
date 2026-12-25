@@ -490,7 +490,7 @@ function hitStampede() {
     if (!box) continue;
     const [x, y, w, h] = box;
     for (const [dx, dy, dw, dh] of dino) {
-      if (dx < x + w && dx + dw > x && dy < y + h && dy + dh > y) return true;
+      if (dx < x + w && dx + dw > x && dy < y + h && dy + dh > y) { deathCause = a.kind; return true; }
     }
   }
   return false;

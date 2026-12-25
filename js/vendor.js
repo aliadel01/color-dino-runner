@@ -126,7 +126,7 @@ function hitVendor() {
     const [x, y, hw, hh] = chaserBox(c);
     if (x > DINO_X + 90 || x + hw < DINO_X + 10) continue;
     for (const [dx, dy, dw, dh] of dino) {
-      if (dx < x + hw && dx + dw > x && dy < y + hh && dy + dh > y) return true;
+      if (dx < x + hw && dx + dw > x && dy < y + hh && dy + dh > y) { deathCause = c.kind; return true; }
     }
   }
   return false;
