@@ -5,6 +5,11 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') { if (!e.repeat) toggleMissions(); return; }
   if (missionsOpen) { if (e.code === 'Escape') closeMissions(); return; }
   if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
+  else if (e.code === 'Enter' && state === 'over') { e.preventDefault(); if (!e.repeat) continueOrRestart(); }
+  else if (e.code === 'KeyR' && state === 'over') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!e.repeat) restartRun();
+  }
   else if (e.code === 'ArrowDown') { e.preventDefault(); ducking = true; }
   else if (e.code === 'KeyA') { if (!e.repeat) toggleAchievements(); }
   else if (e.code === 'KeyT') { if (!e.repeat) toggleTutorial(); }
@@ -21,7 +26,13 @@ const jumpButton = document.getElementById('jump');
 const duckButton = document.getElementById('duck');
 
 for (const el of [jumpButton, canvas]) {
-  el.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * width / rect.width;
+    const y = (e.clientY - rect.top) * HEIGHT / rect.height;
+    if (!overAction(x, y)) jump();
+  });
 }
 duckButton.addEventListener('pointerdown', e => { e.preventDefault(); ducking = true; });
 for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {

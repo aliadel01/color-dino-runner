@@ -123,19 +123,34 @@ function drawScore() {
 
 function drawOverlay() {
   if (state === 'run') return;
-  const [title, subtitle, action] = {
-    ready: ['DESERT RUN', 'Jump the cacti, duck the flyers', 'start'],
-    pause: ['Paused', 'Score ' + score(), 'resume'],
-    over: ['Game over', 'Score ' + score(), 'retry'],
-  }[state];
-  const k = canvas.clientHeight < 200 ? 1.5 : 1;
+  const k = Math.min(canvas.clientHeight < 200 ? 1.5 : 1, width / 380);
+  overK = k;
   ctx.save();
   ctx.translate(width / 2, 110);
   ctx.scale(k, k);
-  fillRect('rgba(255,246,227,.9)', -180, -50, 360, 100);
-  drawText(title, 0, -14, 28);
-  drawText(subtitle, 0, 12, 15);
-  drawText('Press Space or Jump to ' + action, 0, 36, 15);
+  if (state === 'over') {
+    fillRect('rgba(255,246,227,.92)', -180, -72, 360, 144);
+    drawText('Game over', 0, -42, 26);
+    drawText('Score ' + score() + continuedTag(), 0, -18, 14);
+    const cost = continueCost();
+    if (continueCount < CONTINUE_COSTS.length) {
+      drawText(canContinue()
+        ? 'SPACE: CONTINUE - ' + cost + ' COINS (HAVE ' + loot.coins + ')'
+        : 'NEED ' + cost + ' COINS TO CONTINUE (HAVE ' + loot.coins + ')', 0, 10, 12);
+    } else {
+      drawText('NO CONTINUES LEFT', 0, 10, 12);
+    }
+    drawText('R: RESTART', 0, 36, 13);
+  } else {
+    const [title, subtitle, action] = {
+      ready: ['DESERT RUN', 'Jump the cacti, duck the flyers', 'start'],
+      pause: ['Paused', 'Score ' + score(), 'resume'],
+    }[state];
+    fillRect('rgba(255,246,227,.9)', -180, -50, 360, 100);
+    drawText(title, 0, -14, 28);
+    drawText(subtitle, 0, 12, 15);
+    drawText('Press Space or Jump to ' + action, 0, 36, 15);
+  }
   ctx.restore();
 }
 
@@ -193,7 +208,9 @@ function draw(showHitboxes) {
   drawBirdKill();
   drawJarShards();
   drawDust();
+  ctx.globalAlpha = grace > 0 && !reducedMotion && ((grace / CONTINUE_BLINK | 0) % 2) ? 0.45 : 1;
   drawPersona();
+  ctx.globalAlpha = 1;
   drawSpeedLines();
   drawOstrich();
   ctx.restore();
@@ -202,6 +219,10 @@ function draw(showHitboxes) {
   drawScore();
   drawWorldMessage();
   drawLootHud();
+  if (grace > 0) {
+    fillRect('rgba(255,246,227,.9)', width - 164, 44, 156, 26);
+    drawText('CONTINUE!', width - 86, 62, 14);
+  }
   drawVendorWarning();
   drawStampedeWarning();
   drawPerfect();

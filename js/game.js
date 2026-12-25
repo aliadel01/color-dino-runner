@@ -33,6 +33,7 @@ function reset() {
   resetStampede();
   resetCrowd();
   resetMissionRun();
+  resetContinue();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;
@@ -43,7 +44,11 @@ function jump() {
   if (achievementsOpen) { closeAchievements(); return; }
   if (state === 'pause') { state = 'run'; return; }
   if (state !== 'run') {
-    if (state === 'over' && time - deadAt < RETRY_DELAY) return;
+    if (state === 'over') {
+      if (time - deadAt < RETRY_DELAY) return;
+      continueOrRestart();
+      return;
+    }
     reset();
     state = 'run';
     return;
@@ -132,6 +137,7 @@ function updateObstacles(scroll) {
 }
 
 function step(dt) {
+  updateContinue(dt);
   // The game does not speed up during a sandstorm or an eruption.
   if (!storm.time && !volcano.time) speed = Math.min(MAX_SPEED, speed + ACCELERATION * dt);
   updateStorm(dt);
@@ -157,7 +163,7 @@ function step(dt) {
   updateStampede(dt, scroll);
   updateOstrich(dt, scroll);
   updateStomp(dt);
-  if (hitSomething() || hitVendor() || hitStampede()) gameOver();
+  if (grace <= 0 && (hitSomething() || hitVendor() || hitStampede())) gameOver();
   else {
     updateDodge(dt);
     if (!TEST_RUN) achieve('runner', score());

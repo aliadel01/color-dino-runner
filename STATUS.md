@@ -27,6 +27,8 @@ _Last updated: 2026-12-24. Read this first; only open files relevant to the next
 ## Current status: Stages 1–11 DONE (desert only)
 
 > All stages 8-11 are done (desert stampede: Dino A, Dino B, Sand Worm, Scorpion).
+>
+> **Continue feature added (uncommitted):** spend saved `loot.coins` (persistent `desertRunLoot`) to revive on game over: `CONTINUE_COSTS=[20,40,80]` in `js/continue.js`, max 3 per run, `CONTINUE_GRACE=0.9`, `CONTINUE_CLEAR=1.2`. Keeps score/dodge bonus, speed, storm/volcano/ostrich/stampede progress and sequence counters; breaks combo, cancels in-progress bonus, clears active hazards and warnings, `+N CONTINUE` tag. `Space`/`↑`/`Enter` or tap CONTINUE revives, `R` or tap RESTART starts fresh. Files: `js/continue.js` (loaded before `js/game.js`), `js/game.js`, `js/render.js`, `js/main.js`, `index.html`, `README.md`. Verified with headless Edge: wallet persistence, costs 20/40/80, combo/score rules, clearing stampede/escape/chasers, pointer hits, reduced motion, no JS exceptions.
 
 | Stage | Feature | Key files | Constants | Commit |
 | --- | --- | --- | --- | --- |

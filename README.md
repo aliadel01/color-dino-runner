@@ -6,7 +6,9 @@ Desert Run is a pixel art endless runner. Run as far as you can, avoid obstacles
 
 | Action | Keyboard | Screen |
 | --- | --- | --- |
-| Start, jump, retry | Space or ↑ | Jump button or tap the game |
+| Start, jump, continue, retry | Space or ↑ | Jump button or tap the game |
+| Continue after a crash | Space, ↑ or Enter | Tap CONTINUE on the card |
+| Restart after a crash | R | Tap RESTART on the card |
 | Duck | Hold ↓ | Hold Duck button |
 | Pause or resume | P or Esc | Pause button |
 | Open or close achievements | A | Awards button |
@@ -66,6 +68,18 @@ Items start to appear after 30 points. Touch an item to collect it.
 - **Golden Relics:** a relic disappears if your combo drops below 3 before you reach it.
 
 Your collection is saved in the browser as soon as you pick up an item, and it stays between runs. The counter at the top left shows your totals. Collectibles do not add to your score. Skins are not available yet.
+
+## Continue
+
+When a run ends, you can spend your saved coins to keep going from the same score instead of starting over.
+
+| Continue in one run | Cost |
+| --- | --- |
+| 1st | 20 coins |
+| 2nd | 40 coins |
+| 3rd | 80 coins |
+
+There are at most three continues per run. The game-over card shows the price and your balance; if you cannot pay, the line tells you how many coins you still need. Press Space, ↑ or Enter (or tap CONTINUE) to pay and resume, or R (or tap RESTART) to begin a fresh run. Continuing keeps your score, speed, and all coins already collected, and lets sandstorms, eruptions, ostrich visits and stampede progress carry on where they left off; it breaks your Perfect Dodge combo, cancels any bonus in progress and marks the score with `+1 CONTINUE`. Active hazards and warnings are cleared, and the dinosaur is briefly invulnerable so the crash cannot repeat instantly. With reduced motion, it does not blink during that moment. The costs and timing are in `js/continue.js`.
 
 ## Dino Stomp
 
