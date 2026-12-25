@@ -442,7 +442,9 @@ function updateStampede(dt, scroll) {
   for (const a of attackers) updateAttacker(a, dt, scroll);
   if (stampede.apex && !stampede.apex.paid && attackers.length && attackers.every(a => a.passed)) {
     finishApex();
+    missionEvent('double');
   }
+  for (const a of attackers) if (a.done) missionEvent(a.kind);
   attackers = attackers.filter(a => !a.done);
   if (!attackers.length) finishStampedeRun();
 }

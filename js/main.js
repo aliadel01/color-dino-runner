@@ -2,6 +2,8 @@
 let showHitboxes = false;
 
 addEventListener('keydown', e => {
+  if (e.code === 'KeyM') { if (!e.repeat) toggleMissions(); return; }
+  if (missionsOpen) { if (e.code === 'Escape') closeMissions(); return; }
   if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
   else if (e.code === 'ArrowDown') { e.preventDefault(); ducking = true; }
   else if (e.code === 'KeyA') { if (!e.repeat) toggleAchievements(); }
@@ -50,5 +52,8 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+document.getElementById('missions').addEventListener('click', e => { toggleMissions(); e.currentTarget.blur(); });
+
 resize();
+toggleMissions();   // show today's missions when the game opens
 requestAnimationFrame(loop);

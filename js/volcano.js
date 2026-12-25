@@ -8,7 +8,7 @@ const FAR_LEAD = 0.65, NEAR_LEAD = 0.25;   // seconds between landing spot and d
 // time is 0 while the volcano sleeps
 const volcano = { time: 0, wait: 0, nextRock: 0, message: 0, level: 0,
   shown: 0, x: 0, pace: 0, wake: 0, fake: false, faked: false, leaving: false, heat: 0 };
-const DORMANT_CHANCE = 0.35;               // share of visits with no eruption
+const DORMANT_CHANCE = 0.2;               // share of visits with no eruption
 
 function resetVolcano() {
   Object.assign(volcano, { time: 0, wait: 3 + Math.random() * 7, nextRock: ERUPT, message: 0, level: START_LEVEL,
@@ -33,7 +33,7 @@ function updateVolcano(dt) {
       volcano.nextRock += volcanoLevel().every + Math.random() * 0.25;
     }
     if (volcano.time >= volcanoLevel().end) {
-      Object.assign(volcano, { time: 0, wait: 30 + Math.random() * 20, leaving: true, nextRock: ERUPT, message: 1.5 });
+      Object.assign(volcano, { time: 0, wait: 12 + Math.random() * 8, leaving: true, nextRock: ERUPT, message: 1.5 });
       volcano.level++;
       achieve('volcano', volcano.level);
       nextSpawn = speed * 0.8;

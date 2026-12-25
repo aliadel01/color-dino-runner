@@ -32,6 +32,7 @@ function reset() {
   resetMarket();
   resetStampede();
   resetCrowd();
+  resetMissionRun();
 }
 
 const score = () => Math.floor(distance / 25) + dodge.bonus;
@@ -164,6 +165,7 @@ function step(dt) {
     updateLoot(dt, scroll);
     updateEffects(dt, scroll);
     updateReward(dt);
+    updateMissions();
   }
 }
 

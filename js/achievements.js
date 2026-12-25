@@ -39,15 +39,15 @@ function achieve(id, value) {
 
 const cactiBroken = count => achieve('cactus', (progress.cactus || 0) + count);
 // Call once for each stomped pterodactyl.
-const birdStomped = () => achieve('bird', (progress.bird || 0) + 1);
+const birdStomped = () => { missionEvent('bird'); achieve('bird', (progress.bird || 0) + 1); };
 
 // Unlock notices wait in line so they never overlap.
 const toasts = [];
 function showToast() {
-  const { a, level } = toasts[0];
+  const { a, level, html } = toasts[0];
   const el = document.createElement('div');
   el.className = 'toast';
-  el.innerHTML = `<img src="${medal(a, level)}" alt=""><span>${a.name}<br>Level ${level}</span>`;
+  el.innerHTML = html || `<img src="${medal(a, level)}" alt=""><span>${a.name}<br>Level ${level}</span>`;
   document.body.append(el);
   sounds.milestone();
   setTimeout(() => { el.remove(); toasts.shift(); if (toasts.length) showToast(); }, 2500);

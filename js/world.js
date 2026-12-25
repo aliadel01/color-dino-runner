@@ -20,16 +20,20 @@ function resetWorld() {
   tut.on = false;
 }
 
+// The market waits until level 3 of both events is survived.
+const marketDue = () => score() >= MARKET_SCORE &&
+  (TEST_GATE || (storm.level >= 3 && volcano.level >= 3));
+
 // No obstacles from the moment the road starts clearing until the gate is passed.
 const worldClearing = () => world.phase === 'clear' || world.phase === 'gate';
 // No new events while the game is moving from the desert to the market.
-const worldSwitching = () => worldClearing() || (world.phase === 'desert' && score() >= MARKET_SCORE);
+const worldSwitching = () => worldClearing() || (world.phase === 'desert' && marketDue());
 // The volcano belongs to the desert only. Sandstorms happen in both worlds.
-const worldBlocksVolcano = () => world.phase !== 'desert' || score() >= MARKET_SCORE;
+const worldBlocksVolcano = () => world.phase !== 'desert' || marketDue();
 
 function updateWorld() {
   // Wait for running events to end, then for the road to empty.
-  if (world.phase === 'desert' && score() >= MARKET_SCORE && !storm.time && !volcano.shown && !ostrich.phase && !stampedeBusy()) {
+  if (world.phase === 'desert' && marketDue() && !storm.time && !volcano.shown && !ostrich.phase && !stampedeBusy()) {
     world.phase = 'clear';
   } else if (world.phase === 'clear' && !obstacles.length && !items.length) {
     world.phase = 'gate';

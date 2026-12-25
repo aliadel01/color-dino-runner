@@ -19,7 +19,7 @@ function updateStorm(dt) {
       storm.level++;
       achieve('storm', storm.level);
       storm.time = 0;
-      storm.wait = 40 + Math.random() * 25;
+      storm.wait = 18 + Math.random() * 8;
       storm.reward = true;
       storm.message = 1.5;
     }
